@@ -1,4 +1,4 @@
-# Who is the Impostor? — design (one-phone mode)
+# Who is the Impostor? - design (one-phone mode)
 
 **Why:** add a party word game to Game Hub that a group can play by passing one phone around. Online mode, where each player uses their own phone, comes later as a separate design because it needs a realtime backend.
 

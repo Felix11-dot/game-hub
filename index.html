@@ -81,6 +81,46 @@ a.gcard:hover{transform:translateY(-3px)}
 .gplay{margin-top:auto;font-weight:800;color:var(--accent)}
 .gcard.soon{border-style:dashed;box-shadow:none;opacity:.65}
 .gcard.soon .gicon{background:var(--line);color:var(--muted)}
+
+/* ---- Who is the Impostor? ---- */
+#game-impostor h1{font-size:clamp(1.7rem,7vw,2.8rem);letter-spacing:.08em}
+.nrow{display:flex;gap:8px;margin-bottom:8px}
+.nrow input,.guess{flex:1;min-width:0;padding:11px 12px;font:inherit;font-size:1rem;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text)}
+.nrow .x{width:46px;padding:0;font-size:1.3rem}
+.orow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line)}
+.orow:first-of-type{border-top:0}
+.olabel{font-weight:700}
+.mode button:disabled{opacity:.4;cursor:not-allowed}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--muted);font:inherit;font-weight:700;font-size:.9rem;cursor:pointer}
+.chip.on{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
+.hint{color:var(--muted);font-size:.85rem;margin:4px 0 0}
+.err{min-height:1.4em;margin:14px 0 0;font-weight:600;color:var(--red)}
+.stage{min-height:62vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:10px 0}
+.stage .shuffle{margin:8px auto}
+.stage h2{margin:0;font-size:1.4rem}
+.stage p{margin:0}
+.small{color:var(--muted);font-size:.92rem}
+.who{font-size:clamp(2rem,9vw,3rem);font-weight:800;line-height:1.1;word-break:break-word}
+.rcard{width:min(340px,88vw);padding:26px 20px;border-radius:20px;background:var(--surface);border:3px solid var(--accent);box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;gap:10px}
+.rcard.imp{border-color:var(--red)}
+.rword{font-size:clamp(1.9rem,9vw,2.8rem);font-weight:800;line-height:1.15;word-break:break-word}
+.rcard.imp .rword{color:var(--red)}
+.order{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:520px}
+.order .chip{cursor:default}
+.tnum{font-size:clamp(3.5rem,18vw,5rem);font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+.tnum.up{color:var(--red);font-size:2rem}
+.vgrid{width:100%;max-width:520px}
+.trows{width:100%;max-width:420px;text-align:left}
+.trow{display:flex;justify-content:space-between;gap:10px;padding:9px 4px;border-top:1px solid var(--line);font-weight:600}
+.trow:first-child{border-top:0}
+.trow b{font-variant-numeric:tabular-nums}
+.trow.me{color:var(--accent)}
+.win{font-size:clamp(1.8rem,8vw,2.6rem);font-weight:800;letter-spacing:.06em;color:var(--ok)}
+.win.bad{color:var(--red)}
+.grow{display:flex;gap:8px;width:100%;max-width:420px}
+.linkbtn{background:none;border:0;color:var(--muted);text-decoration:underline;font:inherit;font-size:.9rem;cursor:pointer;padding:8px}
+.row2{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 </style>
 </head>
 <body>
@@ -139,6 +179,14 @@ a.gcard:hover{transform:translateY(-3px)}
     <div class="stats" id="stats"></div>
     <ul class="hist" id="hist"></ul>
   </section>
+</main>
+</div>
+<div class="view" id="game-impostor" hidden>
+<div class="topbar"><a class="back" href="#" id="impback">← All games</a></div>
+<main>
+  <h1 id="imptitle">WHO IS THE IMPOSTOR?</h1>
+  <p class="sub" id="impsub"></p>
+  <div id="impscreen"></div>
 </main>
 </div>
 <script>
@@ -306,9 +354,275 @@ a.gcard:hover{transform:translateY(-3px)}
 </script>
 <script>
 (function(){
+  // ===== Who is the Impostor? (pass-and-play on one phone) =====
+  var $=function(id){return document.getElementById(id)};
+
+  // ---- word lists: "English|Indonesian" pairs ----
+  var CATS=[
+    {k:"food",en:"Food",id:"Makanan",w:"Pizza|Pizza,Fried rice|Nasi goreng,Satay|Sate,Meatball soup|Bakso,Ice cream|Es krim,Bread|Roti,Noodles|Mi,Chocolate|Cokelat,Cheese|Keju,Egg|Telur,Banana|Pisang,Mango|Mangga,Durian|Durian,Watermelon|Semangka,Coffee|Kopi,Tea|Teh,Burger|Burger,French fries|Kentang goreng,Cake|Kue,Soup|Sup,Fried chicken|Ayam goreng,Tofu|Tahu,Tempeh|Tempe,Honey|Madu,Popcorn|Popcorn,Sushi|Sushi,Rice|Nasi,Coconut|Kelapa"},
+    {k:"animals",en:"Animals",id:"Hewan",w:"Cat|Kucing,Dog|Anjing,Elephant|Gajah,Tiger|Harimau,Monkey|Monyet,Snake|Ular,Crocodile|Buaya,Chicken|Ayam,Fish|Ikan,Horse|Kuda,Cow|Sapi,Goat|Kambing,Rabbit|Kelinci,Frog|Katak,Turtle|Kura-kura,Shark|Hiu,Dolphin|Lumba-lumba,Penguin|Penguin,Giraffe|Jerapah,Lion|Singa,Bear|Beruang,Butterfly|Kupu-kupu,Mosquito|Nyamuk,Ant|Semut,Owl|Burung hantu,Komodo dragon|Komodo,Orangutan|Orang utan,Parrot|Burung beo"},
+    {k:"places",en:"Places",id:"Tempat",w:"Beach|Pantai,Hospital|Rumah sakit,School|Sekolah,Airport|Bandara,Market|Pasar,Mall|Mal,Cinema|Bioskop,Library|Perpustakaan,Mountain|Gunung,Zoo|Kebun binatang,Restaurant|Restoran,Swimming pool|Kolam renang,Kitchen|Dapur,Bathroom|Kamar mandi,Church|Gereja,Mosque|Masjid,Bank|Bank,Train station|Stasiun kereta,Hotel|Hotel,Rice field|Sawah,Prison|Penjara,Park|Taman,Museum|Museum,Office|Kantor,Island|Pulau,Forest|Hutan,Desert|Gurun,Gas station|Pom bensin"},
+    {k:"jobs",en:"Jobs",id:"Pekerjaan",w:"Doctor|Dokter,Teacher|Guru,Police officer|Polisi,Chef|Koki,Pilot|Pilot,Farmer|Petani,Nurse|Perawat,Firefighter|Pemadam kebakaran,Singer|Penyanyi,Driver|Sopir,Dentist|Dokter gigi,Soldier|Tentara,Barber|Tukang cukur,Photographer|Fotografer,Programmer|Programmer,Lawyer|Pengacara,Fisherman|Nelayan,Astronaut|Astronaut,Painter|Pelukis,Tailor|Penjahit,Mechanic|Montir,Cashier|Kasir,Journalist|Wartawan,Judge|Hakim,Waiter|Pelayan,Security guard|Satpam"},
+    {k:"objects",en:"Objects",id:"Benda",w:"Phone|Ponsel,Umbrella|Payung,Mirror|Cermin,Toothbrush|Sikat gigi,Pillow|Bantal,Clock|Jam,Key|Kunci,Glasses|Kacamata,Scissors|Gunting,Shoes|Sepatu,Hat|Topi,Bag|Tas,Book|Buku,Pen|Pulpen,Chair|Kursi,Table|Meja,Television|Televisi,Fan|Kipas angin,Candle|Lilin,Guitar|Gitar,Camera|Kamera,Wallet|Dompet,Broom|Sapu,Blanket|Selimut,Laptop|Laptop,Spoon|Sendok,Refrigerator|Kulkas"},
+    {k:"sports",en:"Sports",id:"Olahraga",w:"Football|Sepak bola,Basketball|Bola basket,Badminton|Bulu tangkis,Swimming|Renang,Tennis|Tenis,Volleyball|Bola voli,Boxing|Tinju,Running|Lari,Cycling|Bersepeda,Golf|Golf,Table tennis|Tenis meja,Chess|Catur,Karate|Karate,Surfing|Selancar,Skateboarding|Skateboard,Bowling|Boling,Archery|Panahan,Fishing|Memancing,Yoga|Yoga,Futsal|Futsal,Wrestling|Gulat,Skiing|Ski,Baseball|Bisbol,Rock climbing|Panjat tebing"},
+    {k:"fantasy",en:"Fantasy",id:"Fantasi",w:"Ghost|Hantu,Vampire|Vampir,Zombie|Zombi,Dragon|Naga,Pirate|Bajak laut,Wizard|Penyihir,Princess|Putri,King|Raja,Robot|Robot,Alien|Alien,Superhero|Pahlawan super,Ninja|Ninja,Mermaid|Putri duyung,Giant|Raksasa,Fairy|Peri,Knight|Kesatria,Monster|Monster,Detective|Detektif,Cowboy|Koboi,Angel|Malaikat,Mummy|Mumi,Unicorn|Unicorn,Spy|Mata-mata,Werewolf|Manusia serigala,Treasure|Harta karun"},
+    {k:"transport",en:"Transport",id:"Transportasi",w:"Car|Mobil,Motorcycle|Sepeda motor,Bicycle|Sepeda,Bus|Bus,Train|Kereta,Airplane|Pesawat,Ship|Kapal,Helicopter|Helikopter,Taxi|Taksi,Truck|Truk,Rocket|Roket,Submarine|Kapal selam,Ambulance|Ambulans,Pedicab|Becak,Horse cart|Delman,Scooter|Skuter,Hot air balloon|Balon udara,Canoe|Kano,Tractor|Traktor,Tram|Trem,Fire truck|Mobil pemadam,Cable car|Kereta gantung"}
+  ];
+  CATS.forEach(function(c){c.words=c.w.split(",").map(function(p){var a=p.split("|");return{en:a[0],id:a[1]}})});
+
+  // ---- interface text ----
+  var T={
+    en:{title:"WHO IS THE IMPOSTOR?",sub:"Everyone gets the secret word, except the impostor.",back:"← All games",
+      players:"Players",playerN:"Player {n}",addPlayer:"+ Add player",remove:"Remove player",settings:"Settings",
+      impostors:"Impostors",twoNeeds:"2 impostors needs 7 or more players.",language:"Language",timer:"Clue timer",off:"Off",
+      categories:"Categories",start:"START GAME",needPlayers:"Add at least 3 players.",needNames:"Every player needs a different name.",needCats:"Pick at least one category.",
+      scoreboard:"Scoreboard",resetScores:"Reset points",noScores:"No points yet.",howTo:"How to play",
+      rules:["Pass the phone around. Everyone sees the same secret word, except the impostor, who only sees “You are the IMPOSTOR”.","Take turns saying one clue word about the secret word. Not too obvious, or the impostor will work it out!","Then vote in secret for who you think the impostor is.","Catch the impostor: every crew member gets +1, unless the impostor then guesses the word (+2 for them). If the impostor gets away, they get +2."],
+      cardOf:"Card {a} of {b}",passTo:"Pass the phone to",showCard:"I'm {n}, show my card",secretWord:"The secret word is",youAreImp:"You are the IMPOSTOR",
+      impHint:"Blend in. Listen to the clues and pretend you know the word.",crewHint:"Give clues without saying the word. Find the impostor!",
+      hidePass:"Hide & pass",hideStart:"Hide & start clues",cluesTitle:"Clue time",firstIs:"{n} goes first. Go around in this order, one clue word each.",
+      startTimer:"Start timer",nextTurn:"Next player",timesUp:"Time's up!",nowTurn:"{n}'s turn",startVote:"START VOTING",
+      voteOf:"Vote {a} of {b}",voteMe:"I'm {n}, let me vote",whoImp:"Who is the impostor?",revoteOnly:"Re-vote: choose between {list}",
+      tally:"Votes",tie:"It's a tie between {list}!",revote:"RE-VOTE",tieAgain:"Still a tie! Nobody is voted out.",votedOut:"{n} is voted out…",reveal:"REVEAL",seeResult:"SEE RESULT",
+      wasImp:"{n} WAS the impostor!",notImp:"{n} was NOT the impostor.",lastChance:"Last chance, {n}: guess the secret word.",guessPh:"Type your guess",check:"Check",
+      judge:"Or decide together:",right:"They got it",wrong:"Wrong",crewWins:"CREW WINS!",impWins:"IMPOSTOR WINS!",impsWin:"IMPOSTORS WIN!",
+      guessedIt:"{n} guessed the word and steals the win!",guessWrong:"{n} guessed wrong.",escaped:"The impostor got away.",escapedPl:"The impostors got away.",
+      theWord:"The secret word was",theImp:"Impostor: {n}",theImps:"Impostors: {n}",points:"Points this round",nextRound:"NEXT ROUND",changePlayers:"Change players",
+      quit:"Quit round",quitConfirm:"Quit this round? No points will be given.",and:" and "},
+    id:{title:"SIAPA PENYUSUPNYA?",sub:"Semua dapat kata rahasia, kecuali penyusup.",back:"← Semua game",
+      players:"Pemain",playerN:"Pemain {n}",addPlayer:"+ Tambah pemain",remove:"Hapus pemain",settings:"Pengaturan",
+      impostors:"Penyusup",twoNeeds:"2 penyusup butuh 7 pemain atau lebih.",language:"Bahasa",timer:"Timer petunjuk",off:"Mati",
+      categories:"Kategori",start:"MULAI",needPlayers:"Tambahkan minimal 3 pemain.",needNames:"Setiap pemain butuh nama yang berbeda.",needCats:"Pilih minimal satu kategori.",
+      scoreboard:"Papan skor",resetScores:"Reset poin",noScores:"Belum ada poin.",howTo:"Cara bermain",
+      rules:["Oper HP bergantian. Semua melihat kata rahasia yang sama, kecuali penyusup, yang hanya melihat “Kamu PENYUSUP”.","Bergiliran sebutkan satu kata petunjuk tentang kata rahasia. Jangan terlalu jelas, nanti penyusup bisa menebaknya!","Lalu voting diam-diam siapa yang kamu kira penyusup.","Penyusup tertangkap: setiap kru dapat +1, kecuali penyusup berhasil menebak katanya (+2 untuknya). Kalau penyusup lolos, dia dapat +2."],
+      cardOf:"Kartu {a} dari {b}",passTo:"Berikan HP ke",showCard:"Aku {n}, lihat kartuku",secretWord:"Kata rahasianya",youAreImp:"Kamu PENYUSUP",
+      impHint:"Berbaurlah. Dengarkan petunjuk dan pura-pura tahu katanya.",crewHint:"Beri petunjuk tanpa menyebut katanya. Temukan penyusupnya!",
+      hidePass:"Tutup & oper",hideStart:"Tutup & mulai petunjuk",cluesTitle:"Waktu petunjuk",firstIs:"{n} mulai duluan. Bergiliran sesuai urutan ini, satu kata petunjuk per orang.",
+      startTimer:"Mulai timer",nextTurn:"Pemain berikutnya",timesUp:"Waktu habis!",nowTurn:"Giliran {n}",startVote:"MULAI VOTING",
+      voteOf:"Voting {a} dari {b}",voteMe:"Aku {n}, mau voting",whoImp:"Siapa penyusupnya?",revoteOnly:"Voting ulang: pilih antara {list}",
+      tally:"Hasil voting",tie:"Seri antara {list}!",revote:"VOTING ULANG",tieAgain:"Masih seri! Tidak ada yang dikeluarkan.",votedOut:"{n} dikeluarkan…",reveal:"UNGKAP",seeResult:"LIHAT HASIL",
+      wasImp:"{n} ADALAH penyusup!",notImp:"{n} BUKAN penyusup.",lastChance:"Kesempatan terakhir, {n}: tebak kata rahasianya.",guessPh:"Ketik tebakanmu",check:"Cek",
+      judge:"Atau putuskan bersama:",right:"Benar",wrong:"Salah",crewWins:"KRU MENANG!",impWins:"PENYUSUP MENANG!",impsWin:"PENYUSUP MENANG!",
+      guessedIt:"{n} menebak katanya dan merebut kemenangan!",guessWrong:"{n} salah tebak.",escaped:"Penyusup berhasil lolos.",escapedPl:"Para penyusup berhasil lolos.",
+      theWord:"Kata rahasianya adalah",theImp:"Penyusup: {n}",theImps:"Penyusup: {n}",points:"Poin ronde ini",nextRound:"RONDE BERIKUTNYA",changePlayers:"Ganti pemain",
+      quit:"Keluar ronde",quitConfirm:"Keluar dari ronde ini? Tidak ada poin yang diberikan.",and:" dan "}
+  };
+
+  // ---- storage ----
+  function load(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(_){return d}}
+  function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}}
+  var lang=load("impLang","en");if(lang!=="en"&&lang!=="id")lang="en";
+  var names=load("impNames",null);if(!Array.isArray(names)||!names.length)names=["","",""];
+  names=names.slice(0,12).map(function(n){return typeof n==="string"?n:""});while(names.length<3)names.push("");
+  var count=load("impCount",1)===2?2:1;
+  var timer=load("impTimer",0);if([0,30,60].indexOf(timer)<0)timer=0;
+  var cats=load("impCats",null);if(!Array.isArray(cats))cats=CATS.map(function(c){return c.k});
+  var used=load("impUsed",[]);if(!Array.isArray(used))used=[];
+  var scores=load("impScores",{});if(!scores||typeof scores!=="object"||Array.isArray(scores))scores={};
+
+  // ---- helpers ----
+  function t(k){return(T[lang]&&T[lang][k]!=null)?T[lang][k]:T.en[k]}
+  function f(k,map){var s=t(k),out=[],re=/\{(\w+)\}/g,last=0,m;
+    while((m=re.exec(s))){if(m.index>last)out.push(s.slice(last,m.index));var v=map[m[1]];out.push(v==null?"":(typeof v==="object"?v:String(v)));last=re.lastIndex}
+    if(last<s.length)out.push(s.slice(last));return out}
+  function fs(k,map){return f(k,map).map(function(x){return typeof x==="string"?x:x.textContent}).join("")}
+  function h(tag,props,kids){
+    var e=document.createElement(tag);
+    if(props)Object.keys(props).forEach(function(k){var v=props[k];
+      if(v===false||v==null)return;
+      if(k==="class")e.className=v;else if(k==="text")e.textContent=v;
+      else if(k.slice(0,2)==="on")e.addEventListener(k.slice(2),v);
+      else e.setAttribute(k,v===true?"":v)});
+    (function add(list){(list||[]).forEach(function(c){if(c==null||c===false)return;if(Array.isArray(c))add(c);else e.appendChild(typeof c==="string"?document.createTextNode(c):c)})})(kids);
+    return e}
+  function b(text){return h("b",{text:text})}
+  function rnd(n){if(window.crypto&&crypto.getRandomValues){var a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n}return Math.floor(Math.random()*n)}
+  function norm(s){return String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"")}
+  function joinNames(list){if(list.length<2)return list.join("");return list.slice(0,-1).join(", ")+t("and")+list[list.length-1]}
+  function playerList(){return names.map(function(n,i){n=(n||"").trim();return n||fs("playerN",{n:i+1})})}
+  function seg(label,opts,cur,pick){
+    return h("div",{class:"mode",role:"group","aria-label":label},opts.map(function(o){
+      return h("button",{type:"button",class:o.v===cur?"on":"",text:o.t,disabled:!!o.dis,"aria-pressed":o.v===cur?"true":"false",onclick:function(){pick(o.v)}})}))}
+  function stage(kids){return h("div",{class:"stage"},kids)}
+  function big(text,onclick,extra){var p={class:"shuffle",type:"button",text:text,onclick:onclick};if(extra)Object.keys(extra).forEach(function(k){p[k]=extra[k]});return h("button",p)}
+  function quitLink(){return h("button",{class:"linkbtn",type:"button",text:t("quit"),onclick:function(){if(confirm(t("quitConfirm"))){R=null;go("setup")}}})}
+
+  function pickWord(){
+    var pool=[];
+    CATS.forEach(function(c){if(cats.indexOf(c.k)<0)return;c.words.forEach(function(w){var key=c.k+":"+w.en;if(used.indexOf(key)<0)pool.push({c:c,w:w,key:key})})});
+    if(!pool.length){used=used.filter(function(key){return cats.indexOf(key.split(":")[0])<0});return pickWord()}
+    var p=pool[rnd(pool.length)];used.push(p.key);save("impUsed",used);return p}
+
+  // ---- round state ----
+  var R=null,screen="setup",tick=null;
+  function stopTick(){if(tick){clearInterval(tick);tick=null}}
+  function go(s){screen=s;stopTick();render();window.scrollTo(0,0)}
+  function setupError(){
+    var ps=playerList(),seen={};
+    if(ps.length<3)return t("needPlayers");
+    for(var i=0;i<ps.length;i++){var k=ps[i].toLowerCase();if(seen[k])return t("needNames");seen[k]=1}
+    if(!cats.length)return t("needCats");
+    return ""}
+  function startGame(){
+    if(setupError())return go("setup");
+    var ps=playerList(),n=ps.length,ic=(count===2&&n>=7)?2:1,imps=[];
+    while(imps.length<ic){var r=rnd(n);if(imps.indexOf(r)<0)imps.push(r)}
+    var pw=pickWord();
+    R={players:ps,imps:imps,cat:pw.c,word:pw.w,first:rnd(n),deal:0,turn:0,left:timer,running:false,
+       votes:[],voter:0,cands:null,revoted:false,out:-1,outcome:null,award:{}};
+    go("pass")}
+  function isImp(i){return R.imps.indexOf(i)>=0}
+  function finish(o){
+    R.outcome=o;var aw={};
+    if(o==="wrong")R.players.forEach(function(p,i){if(!isImp(i))aw[p]=1});
+    else if(o==="right")aw[R.players[R.out]]=2;
+    else R.imps.forEach(function(i){aw[R.players[i]]=2});
+    Object.keys(aw).forEach(function(p){scores[p]=(scores[p]||0)+aw[p]});
+    R.award=aw;save("impScores",scores);go("result")}
+
+  // ---- screens ----
+  function vSetup(){
+    var err=h("p",{class:"err",role:"status"}),startBtn=big(t("start"),startGame);
+    function check(){var e=setupError();err.textContent=e;startBtn.disabled=!!e}
+    var list=h("div");
+    names.forEach(function(nm,i){
+      var inp=h("input",{type:"text",maxlength:"16",value:nm,placeholder:fs("playerN",{n:i+1}),"aria-label":fs("playerN",{n:i+1}),autocomplete:"off"});
+      inp.addEventListener("input",function(){names[i]=inp.value;save("impNames",names);check()});
+      list.appendChild(h("div",{class:"nrow"},[inp,h("button",{type:"button",class:"btn x","aria-label":t("remove"),title:t("remove"),text:"×",disabled:names.length<=3,
+        onclick:function(){names.splice(i,1);save("impNames",names);render()}})]));
+    });
+    var addBtn=h("button",{type:"button",class:"btn",text:t("addPlayer"),disabled:names.length>=12,onclick:function(){
+      names.push("");save("impNames",names);render();var ins=list.ownerDocument.querySelectorAll("#impscreen .nrow input");if(ins.length)ins[ins.length-1].focus()}});
+    var n=names.length,shownCount=n>=7?count:1;
+    var settings=h("section",{class:"panel"},[h("h2",{text:t("settings")}),
+      h("div",{class:"orow"},[h("span",{class:"olabel",text:t("impostors")}),seg(t("impostors"),[{v:1,t:"1"},{v:2,t:"2",dis:n<7}],shownCount,function(v){count=v;save("impCount",v);render()})]),
+      n<7?h("p",{class:"hint",text:t("twoNeeds")}):null,
+      h("div",{class:"orow"},[h("span",{class:"olabel",text:t("language")}),seg(t("language"),[{v:"en",t:"English"},{v:"id",t:"Indonesia"}],lang,function(v){lang=v;save("impLang",v);render()})]),
+      h("div",{class:"orow"},[h("span",{class:"olabel",text:t("timer")}),seg(t("timer"),[{v:0,t:t("off")},{v:30,t:"30s"},{v:60,t:"60s"}],timer,function(v){timer=v;save("impTimer",v);render()})]),
+      h("div",{class:"orow",style:"display:block"},[h("span",{class:"olabel",text:t("categories")}),h("div",{class:"chips"},CATS.map(function(c){
+        var on=cats.indexOf(c.k)>=0;
+        return h("button",{type:"button",class:"chip"+(on?" on":""),text:c[lang],"aria-pressed":on?"true":"false",onclick:function(){
+          if(on)cats=cats.filter(function(x){return x!==c.k});else cats.push(c.k);save("impCats",cats);render()}})}))])
+    ]);
+    var ps=playerList(),rows=ps.map(function(p){return{p:p,s:scores[p]||0}}).sort(function(a,b){return b.s-a.s});
+    var anyPts=rows.some(function(r){return r.s>0});
+    var board=h("section",{class:"panel"},[
+      h("div",{class:"hhead"},[h("h2",{text:t("scoreboard")}),h("button",{class:"btn",type:"button",text:t("resetScores"),disabled:!anyPts,onclick:function(){
+        ps.forEach(function(p){delete scores[p]});save("impScores",scores);render()}})]),
+      anyPts?h("div",{class:"trows",style:"max-width:none"},rows.map(function(r){return h("div",{class:"trow"},[h("span",{text:r.p}),b(String(r.s))])})):h("p",{class:"small",text:t("noScores")})]);
+    var how=h("section",{class:"panel"},[h("h2",{text:t("howTo")}),h("ul",null,t("rules").map(function(r){return h("li",{text:r})}))]);
+    var out=[h("section",{class:"panel"},[h("h2",{text:t("players")+" ("+n+")"}),list,addBtn]),settings,err,startBtn,board,how];
+    setTimeout(check,0);
+    return out}
+
+  function vPass(){
+    var i=R.deal,nm=R.players[i];
+    return stage([h("p",{class:"small"},f("cardOf",{a:i+1,b:R.players.length})),h("p",{class:"small",text:t("passTo")}),h("div",{class:"who",text:nm}),
+      big(fs("showCard",{n:nm}),function(){go("card")}),quitLink()])}
+
+  function vCard(){
+    var i=R.deal,last=i===R.players.length-1,card;
+    if(isImp(i))card=h("div",{class:"rcard imp"},[h("div",{class:"rword",text:t("youAreImp")}),h("p",{class:"small",text:t("impHint")})]);
+    else card=h("div",{class:"rcard"},[h("p",{class:"small",text:t("secretWord")}),h("div",{class:"rword",text:R.word[lang]}),h("span",{class:"tag",text:R.cat[lang]}),h("p",{class:"small",text:t("crewHint")})]);
+    return stage([h("div",{class:"who",style:"font-size:1.3rem",text:R.players[i]}),card,
+      big(last?t("hideStart"):t("hidePass"),function(){R.deal++;go(R.deal>=R.players.length?"clues":"pass")})])}
+
+  function vClues(){
+    var n=R.players.length,order=[];for(var k=0;k<n;k++)order.push((R.first+k)%n);
+    var cur=order[R.turn%n],kids=[h("h2",{text:t("cluesTitle")}),h("p",{class:"small"},f("firstIs",{n:b(R.players[R.first])})),
+      h("div",{class:"order"},order.map(function(pi){return h("span",{class:"chip"+(pi===cur?" on":""),text:R.players[pi]})}))];
+    function next(){R.turn++;R.left=timer;R.running=timer>0;render()}
+    if(timer>0){
+      kids.push(h("p",{class:"olabel"},f("nowTurn",{n:R.players[cur]})));
+      kids.push(R.left>0?h("div",{class:"tnum",text:String(R.left),"aria-live":"off"}):h("div",{class:"tnum up",text:t("timesUp"),role:"status"}));
+      if(!R.running&&R.left===timer)kids.push(h("button",{class:"btn",type:"button",text:t("startTimer"),onclick:function(){R.running=true;render()}}));
+      else kids.push(h("button",{class:"btn",type:"button",text:t("nextTurn"),onclick:next}));
+      if(R.running&&!tick)tick=setInterval(function(){
+        if(screen!=="clues"||!R||!R.running)return;
+        R.left--;
+        if(R.left<=0){R.left=0;R.running=false;try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(_){}}
+        render()},1000);
+    }else kids.push(h("button",{class:"btn",type:"button",text:t("nextTurn"),onclick:next}));
+    kids.push(big(t("startVote"),function(){R.running=false;go("vpass")}),quitLink());
+    return stage(kids)}
+
+  function vVotePass(){
+    var nm=R.players[R.voter];
+    return stage([h("p",{class:"small"},f("voteOf",{a:R.voter+1,b:R.players.length})),h("p",{class:"small",text:t("passTo")}),h("div",{class:"who",text:nm}),
+      big(fs("voteMe",{n:nm}),function(){go("vote")}),quitLink()])}
+
+  function vVote(){
+    var me=R.voter,cands=(R.cands||R.players.map(function(_,i){return i})).filter(function(i){return i!==me});
+    return stage([h("div",{class:"who",style:"font-size:1.3rem",text:R.players[me]}),h("h2",{text:t("whoImp")}),
+      R.cands?h("p",{class:"small",text:fs("revoteOnly",{list:joinNames(R.cands.map(function(i){return R.players[i]}))})}):null,
+      h("div",{class:"players vgrid"},cands.map(function(ci){return h("button",{type:"button",class:"pbtn",onclick:function(){
+        R.votes[me]=ci;R.voter++;go(R.voter>=R.players.length?"tally":"vpass")}},[h("span",{class:"pn",text:R.players[ci]})])}))])}
+
+  function vTally(){
+    var cnt={};R.votes.forEach(function(v){cnt[v]=(cnt[v]||0)+1});
+    var ids=Object.keys(cnt).map(Number).sort(function(a,b){return cnt[b]-cnt[a]}),max=cnt[ids[0]],top=ids.filter(function(i){return cnt[i]===max});
+    var kids=[h("h2",{text:t("tally")}),h("div",{class:"trows"},ids.map(function(i){return h("div",{class:"trow"+(cnt[i]===max?" me":"")},[h("span",{text:R.players[i]}),b(String(cnt[i]))])}))];
+    if(top.length===1){
+      var o=top[0];
+      kids.push(h("p",{class:"who",style:"font-size:1.5rem"},f("votedOut",{n:R.players[o]})));
+      kids.push(big(t("reveal"),function(){R.out=o;if(isImp(o))go("guess");else finish("escaped")}));
+    }else if(!R.revoted){
+      kids.push(h("p",{class:"who",style:"font-size:1.4rem",text:fs("tie",{list:joinNames(top.map(function(i){return R.players[i]}))})}));
+      kids.push(big(t("revote"),function(){R.cands=top;R.revoted=true;R.votes=[];R.voter=0;go("vpass")}));
+    }else{
+      kids.push(h("p",{class:"who",style:"font-size:1.4rem",text:t("tieAgain")}));
+      kids.push(big(t("seeResult"),function(){R.out=-1;finish("escaped")}));
+    }
+    return stage(kids)}
+
+  function vGuess(){
+    var nm=R.players[R.out],inp=h("input",{class:"guess",type:"text",placeholder:t("guessPh"),"aria-label":t("guessPh"),autocomplete:"off",autocapitalize:"off"});
+    function check(){var g=norm(inp.value);if(!g)return inp.focus();finish(g===norm(R.word.en)||g===norm(R.word.id)?"right":"wrong")}
+    inp.addEventListener("keydown",function(e){if(e.key==="Enter")check()});
+    return stage([h("div",{class:"win bad",text:fs("wasImp",{n:nm})}),h("p",{class:"small",text:fs("lastChance",{n:nm})}),
+      h("div",{class:"grow"},[inp,h("button",{class:"btn",type:"button",text:t("check"),onclick:check})]),
+      h("p",{class:"small",text:t("judge")}),
+      h("div",{class:"row2"},[h("button",{class:"btn",type:"button",text:t("right"),onclick:function(){finish("right")}}),h("button",{class:"btn",type:"button",text:t("wrong"),onclick:function(){finish("wrong")}})])])}
+
+  function vResult(){
+    var o=R.outcome,two=R.imps.length>1,outName=R.out>=0?R.players[R.out]:"",why;
+    if(o==="wrong")why=fs("guessWrong",{n:outName});
+    else if(o==="right")why=fs("guessedIt",{n:outName});
+    else why=(R.out>=0?fs("notImp",{n:outName})+" ":"")+t(two?"escapedPl":"escaped");
+    var impNames=joinNames(R.imps.map(function(i){return R.players[i]}));
+    var rows=R.players.map(function(p){return{p:p,s:scores[p]||0}}).sort(function(a,b){return b.s-a.s});
+    var aw=Object.keys(R.award);
+    return stage([
+      h("div",{class:"win"+(o==="wrong"?"":" bad"),text:o==="wrong"?t("crewWins"):t(two?"impsWin":"impWins")}),
+      h("p",{class:"small",text:why}),
+      h("div",{class:"rcard"},[h("p",{class:"small",text:t("theWord")}),h("div",{class:"rword",text:R.word[lang]}),h("span",{class:"tag",text:R.cat[lang]}),
+        h("p",{class:"olabel",text:fs(two?"theImps":"theImp",{n:impNames})})]),
+      h("section",{class:"panel",style:"width:100%"},[h("h2",{text:t("points")}),
+        h("p",{class:"small",text:aw.map(function(p){return"+"+R.award[p]+" "+p}).join(" · ")}),
+        h("h2",{text:t("scoreboard"),style:"margin-top:14px"}),
+        h("div",{class:"trows",style:"max-width:none"},rows.map(function(r){return h("div",{class:"trow"+(R.award[r.p]?" me":"")},[h("span",{text:r.p}),b(String(r.s))])}))]),
+      big(t("nextRound"),startGame),
+      h("button",{class:"btn",type:"button",text:t("changePlayers"),onclick:function(){R=null;go("setup")}})])}
+
+  function render(){
+    $("imptitle").textContent=t("title");$("impback").textContent=t("back");
+    var sub=$("impsub");sub.textContent=t("sub");sub.hidden=screen!=="setup";
+    var root=$("impscreen");root.innerHTML="";
+    var fn={setup:vSetup,pass:vPass,card:vCard,clues:vClues,vpass:vVotePass,vote:vVote,tally:vTally,guess:vGuess,result:vResult}[R||screen==="setup"?screen:"setup"];
+    [].concat(fn()).forEach(function(n){if(n)root.appendChild(n)})}
+
+  // entering from the hub: never re-show a private screen someone left open
+  window.impEnter=function(){if(screen==="card")screen="pass";if(screen==="vote")screen="vpass";stopTick();if(R)R.running=false;render()};
+  window.impLeave=function(){stopTick();if(R)R.running=false};
+  render();
+})();
+</script>
+<script>
+(function(){
   // To add a game: add an entry here. Use hash:"name" for a page section on this page, or href:"file.html" for a separate page.
   var GAMES=[
     {id:"24-game",title:"24 Game",icon:"24",desc:"Use four cards to make exactly 24. Easy and Hard modes, scoring for up to 6 players.",tags:["1–6 players","Maths","Cards"],hash:"24-game"},
+    {id:"impostor",title:"Who is the Impostor?",icon:"?!",desc:"Everyone gets a secret word except the impostor. Give clues, vote in secret, and catch them. English & Indonesian.",tags:["3–12 players","Party","Words"],hash:"impostor"},
     {title:"More games coming soon",icon:"+",desc:"New games will show up here.",soon:true}
   ];
   var grid=document.getElementById("grid");
@@ -324,7 +638,7 @@ a.gcard:hover{transform:translateY(-3px)}
     if(!g.soon){var p=document.createElement("div");p.className="gplay";p.textContent="Play →";el.appendChild(p)}
     grid.appendChild(el);
   });
-  var views={"24-game":document.getElementById("game-24")},hub=document.getElementById("hub");
+  var views={"24-game":document.getElementById("game-24"),"impostor":document.getElementById("game-impostor")},hub=document.getElementById("hub");
   function route(){
     var h=location.hash.replace("#",""),v=views[h];
     hub.hidden=!!v;
@@ -332,6 +646,7 @@ a.gcard:hover{transform:translateY(-3px)}
     document.title=v?(GAMES.filter(function(g){return g.hash===h})[0].title+" · Game Hub"):"Game Hub";
     window.scrollTo(0,0);
     if(h==="24-game"&&window.g24enter)window.g24enter();
+    if(h==="impostor"){if(window.impEnter)window.impEnter()}else if(window.impLeave)window.impLeave();
   }
   window.addEventListener("hashchange",route);
   route();

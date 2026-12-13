@@ -23,9 +23,9 @@ h1{margin:0;font-size:clamp(2.2rem,8vw,3.4rem);letter-spacing:.12em;font-weight:
 .corner.tl{top:7%;left:9%}
 .corner.br{bottom:7%;right:9%;transform:rotate(180deg)}
 .center{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(2.2rem,10vw,4.6rem)}
-@keyframes shuf{0%{transform:translateY(0) rotateY(0)}30%{transform:translateY(-22px) rotateY(90deg) rotate(-6deg)}60%{transform:translateY(-8px) rotateY(200deg) rotate(5deg)}100%{transform:translateY(0) rotateY(360deg)}}
-.card.shuffling{animation:shuf .55s ease both}
-.shuffle{margin:30px auto 8px;display:block;padding:16px 48px;font-size:1.3rem;font-weight:800;letter-spacing:.14em;border:0;border-radius:999px;background:var(--accent);color:var(--accent-text);cursor:pointer;box-shadow:0 8px 20px rgba(31,122,77,.35);transition:transform .1s}
+@keyframes shuf{0%{opacity:0;transform:translate(-40px,-70px) rotate(-16deg) scale(.85)}55%{opacity:1}80%{transform:translate(0,4px) rotate(1deg)}100%{opacity:1;transform:none}}
+.card.shuffling{animation:shuf .5s cubic-bezier(.2,.8,.3,1) both}
+.shuffle{margin:30px auto 8px;display:block;padding:16px 48px;font-size:1.3rem;font-weight:800;letter-spacing:.14em;border:0;border-radius:999px;background:var(--accent);color:var(--accent-text);cursor:pointer;box-shadow:0 8px 20px var(--glow,rgba(31,122,77,.35));transition:transform .12s,box-shadow .2s,opacity .2s}
 .shuffle:hover{transform:translateY(-2px)}
 .shuffle:active{transform:scale(.97)}
 .modewrap{margin-top:6px}
@@ -116,11 +116,79 @@ a.gcard:hover{transform:translateY(-3px)}
 .trow:first-child{border-top:0}
 .trow b{font-variant-numeric:tabular-nums}
 .trow.me{color:var(--accent)}
+.trow.gain{color:var(--ok)}
 .win{font-size:clamp(1.8rem,8vw,2.6rem);font-weight:800;letter-spacing:.06em;color:var(--ok)}
 .win.bad{color:var(--red)}
 .grow{display:flex;gap:8px;width:100%;max-width:420px}
 .linkbtn{background:none;border:0;color:var(--muted);text-decoration:underline;font:inherit;font-size:.9rem;cursor:pointer;padding:8px}
 .row2{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+
+/* ===== Motion (shared) ===== */
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes pop{0%{opacity:0;transform:scale(.6)}70%{opacity:1;transform:scale(1.06)}100%{opacity:1;transform:none}}
+@keyframes bump{0%{transform:scale(1)}30%{transform:scale(1.55)}100%{transform:scale(1)}}
+@keyframes slidein{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}
+.view:not([hidden]){animation:fade .3s ease both}
+.btn,.pbtn,.chip,.mode button{transition:transform .12s,background .2s,color .2s,border-color .2s,opacity .2s}
+.btn:active:not(:disabled),.chip:active{transform:scale(.96)}
+.pbtn.scored .ps{animation:bump .6s ease}
+
+/* hub */
+#hub h1{animation:rise .5s ease both}
+#hub .sub{animation:rise .5s .08s ease both}
+.gcard{animation:rise .5s ease both;position:relative;overflow:hidden;transition:transform .2s,box-shadow .2s}
+.gcard::before{content:"";position:absolute;inset:0 0 auto;height:5px;background:var(--stripe,transparent)}
+a.gcard:hover,a.gcard:focus-visible{transform:translateY(-5px) rotate(-.5deg);box-shadow:0 14px 30px rgba(0,0,0,.22)}
+.gicon{transition:transform .25s}
+a.gcard:hover .gicon{transform:rotate(-8deg) scale(1.08)}
+.gcard.t-felt{--stripe:linear-gradient(90deg,#1f7a4d,#f2c14e)}
+.gcard.t-felt .gicon{background:radial-gradient(circle at 30% 25%,#2f8f5f,#0f3d29);color:#f2c14e;box-shadow:inset 0 0 0 2px rgba(242,193,78,.5)}
+.gcard.t-mystery{--stripe:linear-gradient(90deg,#e63946,#5b2a86)}
+.gcard.t-mystery .gicon{background:radial-gradient(circle at 50% 25%,#e63946,#2a0d12 75%);color:#fff;text-shadow:0 0 12px rgba(255,90,100,.9)}
+
+/* ===== 24 Game: card table ===== */
+body[data-game="24-game"]{--bg:#175238;--surface:rgba(0,0,0,.22);--text:#f4f1e6;--muted:#c4dccd;--line:rgba(255,255,255,.16);--red:#ffb3b3;--accent:#f2c14e;--accent-text:#1d2320;--ok:#f2c14e;--glow:rgba(242,193,78,.35);--shadow:0 8px 20px rgba(0,0,0,.35);
+  background:radial-gradient(ellipse at 50% 0%,#2c8058 0%,#175238 55%,#0d3524 100%) #175238;background-attachment:fixed}
+body[data-game="24-game"] #setup{background:radial-gradient(ellipse at 50% 0%,#2c8058 0%,#175238 55%,#0d3524 100%)}
+#game-24 h1{text-shadow:0 3px 0 rgba(0,0,0,.25)}
+#game-24 .panel{backdrop-filter:blur(2px)}
+#game-24 .card{box-shadow:0 10px 22px rgba(0,0,0,.4)}
+#setup:not([hidden]) .counts button{animation:pop .4s ease both}
+#setup .counts button:nth-child(2){animation-delay:.05s}#setup .counts button:nth-child(3){animation-delay:.1s}
+#setup .counts button:nth-child(4){animation-delay:.15s}#setup .counts button:nth-child(5){animation-delay:.2s}#setup .counts button:nth-child(6){animation-delay:.25s}
+.msg.ok{animation:rise .35s ease both}
+
+/* ===== Who is the Impostor?: mystery ===== */
+body[data-game="impostor"]{--bg:#0f0e15;--surface:#1a1822;--text:#f1eff6;--muted:#a6a2b5;--line:#2e2a3b;--red:#ff5d6c;--accent:#e63946;--accent-text:#fff;--ok:#4fd197;--glow:rgba(230,57,70,.4);--shadow:0 10px 26px rgba(0,0,0,.55);
+  background:radial-gradient(ellipse at 50% -10%,rgba(230,57,70,.30),transparent 55%),radial-gradient(ellipse at 50% 120%,rgba(91,42,134,.25),transparent 60%),#0f0e15;background-attachment:fixed}
+#game-impostor h1{text-shadow:0 0 22px rgba(230,57,70,.45)}
+@keyframes flip{from{opacity:0;transform:perspective(900px) rotateY(95deg) scale(.9)}to{opacity:1;transform:perspective(900px) rotateY(0)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px) rotate(-1deg)}40%{transform:translateX(8px) rotate(1deg)}60%{transform:translateX(-5px)}80%{transform:translateX(4px)}}
+@keyframes redglow{from{box-shadow:0 0 0 rgba(230,57,70,0)}to{box-shadow:0 0 34px rgba(230,57,70,.55)}}
+@keyframes flash{0%{opacity:0}35%{opacity:.4}100%{opacity:0}}
+@keyframes beat{0%{transform:scale(1.18)}100%{transform:scale(1)}}
+@keyframes glowtext{from{text-shadow:0 0 0 rgba(230,57,70,0)}to{text-shadow:0 0 26px rgba(230,57,70,.8)}}
+#impscreen>*{animation:rise .45s ease both}
+#impscreen>*:nth-child(2){animation-delay:.06s}#impscreen>*:nth-child(3){animation-delay:.12s}#impscreen>*:nth-child(4){animation-delay:.18s}#impscreen>*:nth-child(5){animation-delay:.24s}
+#impscreen>.stage{animation:none}
+.stage>*{animation:rise .45s ease both}
+.stage>*:nth-child(2){animation-delay:.07s}.stage>*:nth-child(3){animation-delay:.14s}.stage>*:nth-child(4){animation-delay:.21s}.stage>*:nth-child(5){animation-delay:.28s}.stage>*:nth-child(6){animation-delay:.35s}.stage>*:nth-child(7){animation-delay:.42s}
+.stage>.rcard{animation:flip .6s .1s cubic-bezier(.2,.8,.2,1) both}
+.stage>.rcard.imp{animation:flip .6s .1s cubic-bezier(.2,.8,.2,1) both,shake .5s .7s ease both,redglow 1.4s 1.2s ease-in-out infinite alternate}
+.stage>.flash{position:fixed;inset:0;background:#e63946;pointer-events:none;z-index:30;animation:flash .8s .55s ease both;opacity:0}
+.stage>.who{animation:pop .5s .1s ease both}
+.tnum.hot{color:var(--red);animation:beat .5s ease}
+.trows .trow{animation:slidein .4s ease both}
+.stage>.win{animation:pop .55s .15s cubic-bezier(.2,.8,.3,1.2) both}
+.stage>.win.bad{animation:pop .55s .15s cubic-bezier(.2,.8,.3,1.2) both,glowtext 1.2s .7s ease-in-out infinite alternate}
+#impscreen.quiet>*,#impscreen.quiet .stage>*:not(.tnum),#impscreen.quiet .trow{animation:none}
+.confetti{position:fixed;top:0;left:0;width:9px;height:9px;border-radius:2px;pointer-events:none;z-index:40}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  .stage>.flash{display:none}
+}
 </style>
 </head>
 <body>
@@ -297,7 +365,11 @@ a.gcard:hover{transform:translateY(-3px)}
       var b=document.createElement("button");b.type="button";b.className="pbtn";b.disabled=done;
       b.innerHTML='<span class="pn"></span><span class="ps"></span><span class="pl">tap to add 1 point</span>';
       b.children[0].textContent=p.name;b.children[1].textContent=p.score;
-      b.addEventListener("click",function(){award(i)});
+      b.addEventListener("click",function(){
+        if(done)return;var r=b.getBoundingClientRect();award(i);
+        var nb=$("players").children[i];if(nb)nb.classList.add("scored");
+        if(window.hubBurst)window.hubBurst(r.left+r.width/2,r.top+r.height/2,["#f2c14e","#ffffff","#2f8f5f","#ff6b78"]);
+      });
       box.appendChild(b);
     });
   }
@@ -454,7 +526,7 @@ a.gcard:hover{transform:translateY(-3px)}
     var p=pool[rnd(pool.length)];used.push(p.key);save("impUsed",used);return p}
 
   // ---- round state ----
-  var R=null,screen="setup",tick=null;
+  var R=null,screen="setup",tick=null,shown="";
   function stopTick(){if(tick){clearInterval(tick);tick=null}}
   function go(s){screen=s;stopTick();render();window.scrollTo(0,0)}
   function setupError(){
@@ -478,7 +550,8 @@ a.gcard:hover{transform:translateY(-3px)}
     else if(o==="right")aw[R.players[R.out]]=2;
     else R.imps.forEach(function(i){aw[R.players[i]]=2});
     Object.keys(aw).forEach(function(p){scores[p]=(scores[p]||0)+aw[p]});
-    R.award=aw;save("impScores",scores);go("result")}
+    R.award=aw;save("impScores",scores);go("result");
+    if(o==="wrong")setTimeout(function(){var w=document.querySelector("#impscreen .win");if(w&&window.hubBurst){var r=w.getBoundingClientRect();window.hubBurst(r.left+r.width/2,r.top+r.height/2,["#4fd197","#f2c14e","#ffffff","#7cc4ff"])}},450)}
 
   // ---- screens ----
   function vSetup(){
@@ -522,9 +595,10 @@ a.gcard:hover{transform:translateY(-3px)}
 
   function vCard(){
     var i=R.deal,last=i===R.players.length-1,card;
-    if(isImp(i))card=h("div",{class:"rcard imp"},[h("div",{class:"rword",text:t("youAreImp")}),h("p",{class:"small",text:t("impHint")})]);
+    var fl=null;
+    if(isImp(i)){card=h("div",{class:"rcard imp"},[h("div",{class:"rword",text:t("youAreImp")}),h("p",{class:"small",text:t("impHint")})]);fl=h("div",{class:"flash","aria-hidden":"true"})}
     else card=h("div",{class:"rcard"},[h("p",{class:"small",text:t("secretWord")}),h("div",{class:"rword",text:R.word[lang]}),h("span",{class:"tag",text:R.cat[lang]}),h("p",{class:"small",text:t("crewHint")})]);
-    return stage([h("div",{class:"who",style:"font-size:1.3rem",text:R.players[i]}),card,
+    return stage([fl,h("div",{class:"who",style:"font-size:1.3rem",text:R.players[i]}),card,
       big(last?t("hideStart"):t("hidePass"),function(){R.deal++;go(R.deal>=R.players.length?"clues":"pass")})])}
 
   function vClues(){
@@ -534,7 +608,7 @@ a.gcard:hover{transform:translateY(-3px)}
     function next(){R.turn++;R.left=timer;R.running=timer>0;render()}
     if(timer>0){
       kids.push(h("p",{class:"olabel"},f("nowTurn",{n:R.players[cur]})));
-      kids.push(R.left>0?h("div",{class:"tnum",text:String(R.left),"aria-live":"off"}):h("div",{class:"tnum up",text:t("timesUp"),role:"status"}));
+      kids.push(R.left>0?h("div",{class:"tnum"+(R.running&&R.left<=5?" hot":""),text:String(R.left),"aria-live":"off"}):h("div",{class:"tnum up",text:t("timesUp"),role:"status"}));
       if(!R.running&&R.left===timer)kids.push(h("button",{class:"btn",type:"button",text:t("startTimer"),onclick:function(){R.running=true;render()}}));
       else kids.push(h("button",{class:"btn",type:"button",text:t("nextTurn"),onclick:next}));
       if(R.running&&!tick)tick=setInterval(function(){
@@ -561,17 +635,20 @@ a.gcard:hover{transform:translateY(-3px)}
   function vTally(){
     var cnt={};R.votes.forEach(function(v){cnt[v]=(cnt[v]||0)+1});
     var ids=Object.keys(cnt).map(Number).sort(function(a,b){return cnt[b]-cnt[a]}),max=cnt[ids[0]],top=ids.filter(function(i){return cnt[i]===max});
-    var kids=[h("h2",{text:t("tally")}),h("div",{class:"trows"},ids.map(function(i){return h("div",{class:"trow"+(cnt[i]===max?" me":"")},[h("span",{text:R.players[i]}),b(String(cnt[i]))])}))];
+    // suspense: vote rows appear one by one, then the verdict, then the button
+    var step=.45,after=.4+ids.length*step;
+    var kids=[h("h2",{text:t("tally")}),h("div",{class:"trows"},ids.map(function(i,k){return h("div",{class:"trow"+(cnt[i]===max?" me":""),style:"animation-delay:"+(.3+k*step)+"s"},[h("span",{text:R.players[i]}),b(String(cnt[i]))])}))];
+    function later(el,extra){el.style.animationDelay=(after+(extra||0))+"s";return el}
     if(top.length===1){
       var o=top[0];
-      kids.push(h("p",{class:"who",style:"font-size:1.5rem"},f("votedOut",{n:R.players[o]})));
-      kids.push(big(t("reveal"),function(){R.out=o;if(isImp(o))go("guess");else finish("escaped")}));
+      kids.push(later(h("p",{class:"who",style:"font-size:1.5rem"},f("votedOut",{n:R.players[o]}))));
+      kids.push(later(big(t("reveal"),function(){R.out=o;if(isImp(o))go("guess");else finish("escaped")}),.6));
     }else if(!R.revoted){
-      kids.push(h("p",{class:"who",style:"font-size:1.4rem",text:fs("tie",{list:joinNames(top.map(function(i){return R.players[i]}))})}));
-      kids.push(big(t("revote"),function(){R.cands=top;R.revoted=true;R.votes=[];R.voter=0;go("vpass")}));
+      kids.push(later(h("p",{class:"who",style:"font-size:1.4rem",text:fs("tie",{list:joinNames(top.map(function(i){return R.players[i]}))})})));
+      kids.push(later(big(t("revote"),function(){R.cands=top;R.revoted=true;R.votes=[];R.voter=0;go("vpass")}),.6));
     }else{
-      kids.push(h("p",{class:"who",style:"font-size:1.4rem",text:t("tieAgain")}));
-      kids.push(big(t("seeResult"),function(){R.out=-1;finish("escaped")}));
+      kids.push(later(h("p",{class:"who",style:"font-size:1.4rem",text:t("tieAgain")})));
+      kids.push(later(big(t("seeResult"),function(){R.out=-1;finish("escaped")}),.6));
     }
     return stage(kids)}
 
@@ -600,7 +677,7 @@ a.gcard:hover{transform:translateY(-3px)}
       h("section",{class:"panel",style:"width:100%"},[h("h2",{text:t("points")}),
         h("p",{class:"small",text:aw.map(function(p){return"+"+R.award[p]+" "+p}).join(" · ")}),
         h("h2",{text:t("scoreboard"),style:"margin-top:14px"}),
-        h("div",{class:"trows",style:"max-width:none"},rows.map(function(r){return h("div",{class:"trow"+(R.award[r.p]?" me":"")},[h("span",{text:r.p}),b(String(r.s))])}))]),
+        h("div",{class:"trows",style:"max-width:none"},rows.map(function(r){return h("div",{class:"trow"+(R.award[r.p]?" gain":"")},[h("span",{text:r.p}),b(String(r.s))])}))]),
       big(t("nextRound"),startGame),
       h("button",{class:"btn",type:"button",text:t("changePlayers"),onclick:function(){R=null;go("setup")}})])}
 
@@ -608,6 +685,8 @@ a.gcard:hover{transform:translateY(-3px)}
     $("imptitle").textContent=t("title");$("impback").textContent=t("back");
     var sub=$("impsub");sub.textContent=t("sub");sub.hidden=screen!=="setup";
     var root=$("impscreen");root.innerHTML="";
+    // animate only when the screen changes, not when the same screen redraws (timer ticks, toggles)
+    root.classList.toggle("quiet",shown===screen);shown=screen;
     var fn={setup:vSetup,pass:vPass,card:vCard,clues:vClues,vpass:vVotePass,vote:vVote,tally:vTally,guess:vGuess,result:vResult}[R||screen==="setup"?screen:"setup"];
     [].concat(fn()).forEach(function(n){if(n)root.appendChild(n)})}
 
@@ -621,14 +700,15 @@ a.gcard:hover{transform:translateY(-3px)}
 (function(){
   // To add a game: add an entry here. Use hash:"name" for a page section on this page, or href:"file.html" for a separate page.
   var GAMES=[
-    {id:"24-game",title:"24 Game",icon:"24",desc:"Use four cards to make exactly 24. Easy and Hard modes, scoring for up to 6 players.",tags:["1–6 players","Maths","Cards"],hash:"24-game"},
-    {id:"impostor",title:"Who is the Impostor?",icon:"?!",desc:"Everyone gets a secret word except the impostor. Give clues, vote in secret, and catch them. English & Indonesian.",tags:["3–12 players","Party","Words"],hash:"impostor"},
+    {id:"24-game",title:"24 Game",icon:"24",theme:"felt",desc:"Use four cards to make exactly 24. Easy and Hard modes, scoring for up to 6 players.",tags:["1–6 players","Maths","Cards"],hash:"24-game"},
+    {id:"impostor",title:"Who is the Impostor?",icon:"?!",theme:"mystery",desc:"Everyone gets a secret word except the impostor. Give clues, vote in secret, and catch them. English & Indonesian.",tags:["3–12 players","Party","Words"],hash:"impostor"},
     {title:"More games coming soon",icon:"+",desc:"New games will show up here.",soon:true}
   ];
   var grid=document.getElementById("grid");
-  GAMES.forEach(function(g){
+  GAMES.forEach(function(g,i){
     var el=document.createElement(g.soon?"div":"a");
-    el.className="gcard"+(g.soon?" soon":"");
+    el.className="gcard"+(g.soon?" soon":"")+(g.theme?" t-"+g.theme:"");
+    el.style.animationDelay=(.15+i*.09)+"s";
     if(!g.soon)el.href=g.href||("#"+g.hash);
     var icon=document.createElement("div");icon.className="gicon";icon.textContent=g.icon;
     var t=document.createElement("div");t.className="gtitle";t.textContent=g.title;
@@ -642,12 +722,30 @@ a.gcard:hover{transform:translateY(-3px)}
   function route(){
     var h=location.hash.replace("#",""),v=views[h];
     hub.hidden=!!v;
+    if(v)document.body.setAttribute("data-game",h);else document.body.removeAttribute("data-game");
     Object.keys(views).forEach(function(k){views[k].hidden=(k!==h)});
     document.title=v?(GAMES.filter(function(g){return g.hash===h})[0].title+" · Game Hub"):"Game Hub";
     window.scrollTo(0,0);
     if(h==="24-game"&&window.g24enter)window.g24enter();
     if(h==="impostor"){if(window.impEnter)window.impEnter()}else if(window.impLeave)window.impLeave();
   }
+  // small confetti burst from a point on screen (skipped when the device asks for reduced motion)
+  window.hubBurst=function(x,y,colors){
+    if(!document.body.animate)return;
+    if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+    for(var i=0;i<28;i++){
+      var p=document.createElement("div");p.className="confetti";
+      p.style.background=colors[i%colors.length];
+      if(i%3===0)p.style.borderRadius="50%";
+      document.body.appendChild(p);
+      var a=Math.random()*Math.PI*2,sp=60+Math.random()*110,dx=Math.cos(a)*sp,up=-(50+Math.random()*120),rot=(Math.random()-.5)*720;
+      p.animate([
+        {transform:"translate("+x+"px,"+y+"px) rotate(0deg)",opacity:1},
+        {transform:"translate("+(x+dx*.7)+"px,"+(y+up)+"px) rotate("+rot/2+"deg)",opacity:1,offset:.35},
+        {transform:"translate("+(x+dx)+"px,"+(y+up+240)+"px) rotate("+rot+"deg)",opacity:0}
+      ],{duration:1000+Math.random()*500,easing:"cubic-bezier(.25,.6,.4,1)"}).onfinish=(function(el){return function(){el.remove()}})(p);
+    }
+  };
   window.addEventListener("hashchange",route);
   route();
 })();

@@ -169,9 +169,9 @@ body[data-game="impostor"]{--bg:#0f0e15;--surface:#1a1822;--text:#f1eff6;--muted
 @keyframes flash{0%{opacity:0}35%{opacity:.4}100%{opacity:0}}
 @keyframes beat{0%{transform:scale(1.18)}100%{transform:scale(1)}}
 @keyframes glowtext{from{text-shadow:0 0 0 rgba(230,57,70,0)}to{text-shadow:0 0 26px rgba(230,57,70,.8)}}
-#impscreen>*{animation:rise .45s ease both}
-#impscreen>*:nth-child(2){animation-delay:.06s}#impscreen>*:nth-child(3){animation-delay:.12s}#impscreen>*:nth-child(4){animation-delay:.18s}#impscreen>*:nth-child(5){animation-delay:.24s}
-#impscreen>.stage{animation:none}
+#impscreen>*,#wwscreen>*{animation:rise .45s ease both}
+#impscreen>*:nth-child(2),#wwscreen>*:nth-child(2){animation-delay:.06s}#impscreen>*:nth-child(3),#wwscreen>*:nth-child(3){animation-delay:.12s}#impscreen>*:nth-child(4),#wwscreen>*:nth-child(4){animation-delay:.18s}#impscreen>*:nth-child(5),#wwscreen>*:nth-child(5){animation-delay:.24s}
+#impscreen>.stage,#wwscreen>.stage{animation:none}
 .stage>*{animation:rise .45s ease both}
 .stage>*:nth-child(2){animation-delay:.07s}.stage>*:nth-child(3){animation-delay:.14s}.stage>*:nth-child(4){animation-delay:.21s}.stage>*:nth-child(5){animation-delay:.28s}.stage>*:nth-child(6){animation-delay:.35s}.stage>*:nth-child(7){animation-delay:.42s}
 .stage>.rcard{animation:flip .6s .1s cubic-bezier(.2,.8,.2,1) both}
@@ -182,7 +182,27 @@ body[data-game="impostor"]{--bg:#0f0e15;--surface:#1a1822;--text:#f1eff6;--muted
 .trows .trow{animation:slidein .4s ease both}
 .stage>.win{animation:pop .55s .15s cubic-bezier(.2,.8,.3,1.2) both}
 .stage>.win.bad{animation:pop .55s .15s cubic-bezier(.2,.8,.3,1.2) both,glowtext 1.2s .7s ease-in-out infinite alternate}
-#impscreen.quiet>*,#impscreen.quiet .stage>*:not(.tnum),#impscreen.quiet .trow{animation:none}
+#impscreen.quiet>*,#impscreen.quiet .stage>*:not(.tnum),#impscreen.quiet .trow,#wwscreen.quiet>*,#wwscreen.quiet .stage>*:not(.tnum){animation:none}
+
+/* ===== Werewolf: moonlit village (night) and warm dawn (day) ===== */
+body[data-game="werewolf"]{--bg:#0b1026;--surface:#151c3b;--text:#eef1ff;--muted:#9ea7cc;--line:#283163;--red:#ff5d6c;--accent:#e9d38a;--accent-text:#0b1026;--ok:#7fd6a7;--glow:rgba(233,211,138,.35);--shadow:0 10px 26px rgba(0,0,0,.55);
+  background:radial-gradient(circle at 84% 70px,#fff7dc 0,#f3e6b8 30px,rgba(243,230,184,.22) 33px,rgba(243,230,184,.06) 100px,transparent 180px),radial-gradient(ellipse at 50% 125%,rgba(70,50,140,.45),transparent 60%),#0b1026;background-attachment:fixed}
+body[data-game="werewolf"].ww-day{--bg:#fcefdc;--surface:#fffaf2;--text:#2b2118;--muted:#7a6a58;--line:#ead9c0;--red:#c62f3e;--accent:#d9772b;--accent-text:#fff;--ok:#2f8f5f;--glow:rgba(217,119,43,.35);--shadow:0 8px 20px rgba(120,70,20,.18);
+  background:radial-gradient(circle at 84% 70px,#fff3c4 0,#ffd36b 30px,rgba(255,200,90,.35) 35px,rgba(255,200,90,.1) 110px,transparent 200px),linear-gradient(#ffd6a0,#fcefdc 50%) #fcefdc;background-attachment:fixed}
+#game-werewolf h1{font-size:clamp(1.9rem,8vw,3rem);letter-spacing:.1em;text-shadow:0 0 24px rgba(233,211,138,.35)}
+body.ww-day #game-werewolf h1{text-shadow:none}
+@keyframes skyfade{from{opacity:1}to{opacity:0}}
+#wwscreen>.skyfade{position:fixed;inset:0;pointer-events:none;z-index:30;opacity:0;animation:skyfade 1.6s ease both}
+.phase{font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-size:.95rem}
+.ricon{font-size:3.2rem;line-height:1}
+.death{font-size:1.35rem;font-weight:700;margin:0}
+.stage>.death{animation:fade 1.1s .35s ease both}
+.chip.dead{text-decoration:line-through;opacity:.6;cursor:default}
+.pack{list-style:none;padding:0;margin:0;color:var(--muted);font-size:.92rem}
+.wwlog{margin:0;padding-left:20px;color:var(--muted);line-height:1.6;text-align:left}
+.wwlog li.lh{list-style:none;margin:8px 0 0 -20px;font-weight:800;color:var(--text)}
+.gcard.t-moon{--stripe:linear-gradient(90deg,#283163,#e9d38a)}
+.gcard.t-moon .gicon{background:radial-gradient(circle at 70% 28%,#3b4a94,#0b1026 75%);box-shadow:inset 0 0 0 2px rgba(233,211,138,.45)}
 .confetti{position:fixed;top:0;left:0;width:9px;height:9px;border-radius:2px;pointer-events:none;z-index:40}
 
 @media (prefers-reduced-motion:reduce){
@@ -255,6 +275,14 @@ body[data-game="impostor"]{--bg:#0f0e15;--surface:#1a1822;--text:#f1eff6;--muted
   <h1 id="imptitle">WHO IS THE IMPOSTOR?</h1>
   <p class="sub" id="impsub"></p>
   <div id="impscreen"></div>
+</main>
+</div>
+<div class="view" id="game-werewolf" hidden>
+<div class="topbar"><a class="back" href="#" id="wwback">← All games</a></div>
+<main>
+  <h1 id="wwtitle">WEREWOLF</h1>
+  <p class="sub" id="wwsub"></p>
+  <div id="wwscreen"></div>
 </main>
 </div>
 <script>
@@ -698,10 +726,383 @@ body[data-game="impostor"]{--bg:#0f0e15;--surface:#1a1822;--text:#f1eff6;--muted
 </script>
 <script>
 (function(){
+  // ===== Werewolf (pass-and-play: the phone is the narrator) =====
+  var $=function(id){return document.getElementById(id)};
+  var ICON={wolf:"🐺",seer:"🔮",doctor:"🩺",hunter:"🏹",witch:"🧪",villager:"🧑‍🌾"};
+  var SPECIAL=["seer","doctor","hunter","witch"];
+
+  // ---- interface text ----
+  var T={
+    en:{title:"WEREWOLF",sub:"One phone, no narrator. Find the werewolves before they find you.",back:"← All games",
+      players:"Players",playerN:"Player {n}",addPlayer:"+ Add player",remove:"Remove player",settings:"Settings",
+      wolves:"Werewolves",auto:"Auto ({n})",roles:"Special roles",reveal:"Show role when someone dies",on:"On",off:"Off",
+      language:"Language",timer:"Discussion timer",start:"START GAME",
+      needPlayers:"Add at least 5 players.",needNames:"Every player needs a different name.",
+      tooManyWolves:"Too many werewolves: they must be fewer than everyone else.",tooManyRoles:"Not enough players for these roles. Add players or turn a role off.",
+      tally:"Wins",village:"Village",wolvesT:"Werewolves",resetTally:"Reset",howTo:"How to play",
+      rules:["Pass the phone around. Each player secretly sees their role. Werewolves also see who the other werewolves are.","Night: the phone goes to every living player in turn. Everyone taps a choice in secret, so nobody can tell who has a power.","Morning: the phone tells you who died. Then talk it over, and everyone points at the same time at who to vote out. Tap the player with the most votes.","The village wins when every werewolf is dead. The werewolves win when they equal or outnumber everyone else."],
+      r_wolf:"Werewolf",r_seer:"Seer",r_doctor:"Doctor",r_hunter:"Hunter",r_witch:"Witch",r_villager:"Villager",
+      d_wolf:"Each night, choose a villager for the pack to attack. By day, act innocent.",
+      d_seer:"Each night, check one player to learn if they are a werewolf.",
+      d_doctor:"Each night, protect one player from the werewolves. Never the same player two nights in a row.",
+      d_hunter:"If you die, you take one player down with you.",
+      d_witch:"You see who the werewolves attack. You have one save potion and one kill potion for the whole game.",
+      d_villager:"No special power. Talk, find the werewolves and vote them out.",
+      cardOf:"Card {a} of {b}",passTo:"Pass the phone to",showRole:"I'm {n}, show my role",youAre:"You are the",
+      partners:"Your pack: {list}",alone:"You are the only werewolf.",hidePass:"Hide & pass",hideNight:"Hide & start the night",
+      nightN:"Night {n}",dayN:"Day {n}",nightFalls:"Night falls. Everyone takes a turn with the phone.",witchRound:"One more quick round before morning.",
+      turnOf:"Turn {a} of {b}",itsMe:"I'm {n}",yourRole:"Your role: {r}",
+      wolfAsk:"Who does the pack attack?",packSoFar:"Pack picks so far:",seerAsk:"Who do you want to check?",docAsk:"Who do you protect tonight?",
+      docNot:"You protected {n} last night, so you can't pick them again.",susAsk:"Who do you suspect?",
+      isWolf:"{n} IS a werewolf!",notWolf:"{n} is not a werewolf.",noted:"Got it.",
+      hideCont:"Hide & continue",hideMorning:"Hide & see the morning",sleepTxt:"Nothing to do this round.",sleep:"Sleep & pass",
+      witchSaw:"The werewolves attacked {n}.",potionsLeft:"Potions left: {list}",pSave:"save",pKill:"kill",pNone:"none",
+      useSave:"Save {n}",useKill:"Use kill potion",killWho:"Who do you poison?",savedX:"✓ You saved {n}",poisonedX:"✓ You poisoned {n}",cancel:"Cancel",witchDone:"Done, hide & pass",
+      diedNight:"{n} died in the night.",nobodyDied:"Nobody died last night!",roleOf:"{n}'s role: {r}",cont:"CONTINUE",
+      hunterT:"{n} was the Hunter!",hunterAsk:"Give the phone to {n}. They choose one player to take down with them.",shot:"{n} was shot by the Hunter.",
+      discuss:"Talk it over. Then everyone points at the same time at who to vote out.",startTimer:"Start timer",timesUp:"Time's up!",
+      voteAsk:"Who got the most votes?",noElim:"No one is voted out",confirmOut:"Vote out {n}?",yes:"Yes",
+      votedOut:"{n} is voted out.",nobodyOut:"Nobody is voted out today.",dead:"Dead",
+      villageWins:"THE VILLAGE WINS!",wolvesWin:"THE WEREWOLVES WIN!",vWhy:"Every werewolf is dead.",wWhy:"The werewolves now equal or outnumber the village.",
+      allRoles:"Everyone's roles",story:"What happened",playAgain:"PLAY AGAIN",changePlayers:"Change players",
+      quit:"Quit game",quitConfirm:"Quit this game?",and:" and ",
+      lgSeer:"The Seer checked {n}.",lgAttack:"The werewolves attacked {n}.",lgProt:"The Doctor protected {n}.",lgWSave:"The Witch saved {n}.",lgPoison:"The Witch poisoned {n}.",
+      lgDied:"{n} died.",lgShot:"The Hunter shot {n}.",lgVote:"{n} was voted out.",lgNoVote:"Nobody was voted out."},
+    id:{title:"MANUSIA SERIGALA",sub:"Satu HP, tanpa narator. Temukan serigala sebelum mereka menemukanmu.",back:"← Semua game",
+      players:"Pemain",playerN:"Pemain {n}",addPlayer:"+ Tambah pemain",remove:"Hapus pemain",settings:"Pengaturan",
+      wolves:"Serigala",auto:"Otomatis ({n})",roles:"Peran khusus",reveal:"Tunjukkan peran saat ada yang mati",on:"Nyala",off:"Mati",
+      language:"Bahasa",timer:"Timer diskusi",start:"MULAI",
+      needPlayers:"Tambahkan minimal 5 pemain.",needNames:"Setiap pemain butuh nama yang berbeda.",
+      tooManyWolves:"Serigala terlalu banyak: harus lebih sedikit dari pemain lainnya.",tooManyRoles:"Pemain tidak cukup untuk peran ini. Tambah pemain atau matikan satu peran.",
+      tally:"Kemenangan",village:"Warga desa",wolvesT:"Serigala",resetTally:"Reset",howTo:"Cara bermain",
+      rules:["Oper HP bergantian. Setiap pemain melihat perannya diam-diam. Serigala juga melihat siapa serigala lainnya.","Malam: HP diberikan ke setiap pemain yang masih hidup secara bergiliran. Semua memilih diam-diam, jadi tidak ada yang tahu siapa yang punya kekuatan.","Pagi: HP memberi tahu siapa yang mati. Lalu berdiskusi, dan semua menunjuk bersamaan siapa yang mau dikeluarkan. Tekan pemain dengan suara terbanyak.","Warga desa menang kalau semua serigala mati. Serigala menang kalau jumlah mereka sama atau lebih banyak dari pemain lainnya."],
+      r_wolf:"Manusia Serigala",r_seer:"Peramal",r_doctor:"Dokter",r_hunter:"Pemburu",r_witch:"Penyihir",r_villager:"Warga",
+      d_wolf:"Setiap malam, pilih warga untuk diserang kawanan. Siang hari, berpura-puralah tidak bersalah.",
+      d_seer:"Setiap malam, periksa satu pemain untuk tahu apakah dia serigala.",
+      d_doctor:"Setiap malam, lindungi satu pemain dari serigala. Tidak boleh pemain yang sama dua malam berturut-turut.",
+      d_hunter:"Kalau kamu mati, kamu membawa satu pemain ikut mati bersamamu.",
+      d_witch:"Kamu tahu siapa yang diserang serigala. Kamu punya satu ramuan penyelamat dan satu ramuan pembunuh untuk seluruh game.",
+      d_villager:"Tanpa kekuatan khusus. Berdiskusilah, temukan serigala, dan keluarkan mereka.",
+      cardOf:"Kartu {a} dari {b}",passTo:"Berikan HP ke",showRole:"Aku {n}, lihat peranku",youAre:"Kamu adalah",
+      partners:"Kawananmu: {list}",alone:"Kamu satu-satunya serigala.",hidePass:"Tutup & oper",hideNight:"Tutup & mulai malam",
+      nightN:"Malam {n}",dayN:"Hari {n}",nightFalls:"Malam tiba. Semua dapat giliran memegang HP.",witchRound:"Satu putaran cepat lagi sebelum pagi.",
+      turnOf:"Giliran {a} dari {b}",itsMe:"Aku {n}",yourRole:"Peranmu: {r}",
+      wolfAsk:"Siapa yang diserang kawanan?",packSoFar:"Pilihan kawanan sejauh ini:",seerAsk:"Siapa yang mau kamu periksa?",docAsk:"Siapa yang kamu lindungi malam ini?",
+      docNot:"Kamu melindungi {n} semalam, jadi tidak bisa memilihnya lagi.",susAsk:"Siapa yang kamu curigai?",
+      isWolf:"{n} ADALAH serigala!",notWolf:"{n} bukan serigala.",noted:"Oke, tercatat.",
+      hideCont:"Tutup & lanjut",hideMorning:"Tutup & lihat pagi",sleepTxt:"Tidak ada yang perlu dilakukan putaran ini.",sleep:"Tidur & oper",
+      witchSaw:"Serigala menyerang {n}.",potionsLeft:"Sisa ramuan: {list}",pSave:"penyelamat",pKill:"pembunuh",pNone:"tidak ada",
+      useSave:"Selamatkan {n}",useKill:"Pakai ramuan pembunuh",killWho:"Siapa yang kamu racuni?",savedX:"✓ Kamu menyelamatkan {n}",poisonedX:"✓ Kamu meracuni {n}",cancel:"Batal",witchDone:"Selesai, tutup & oper",
+      diedNight:"{n} mati semalam.",nobodyDied:"Tidak ada yang mati semalam!",roleOf:"Peran {n}: {r}",cont:"LANJUT",
+      hunterT:"{n} adalah Pemburu!",hunterAsk:"Berikan HP ke {n}. Dia memilih satu pemain untuk ikut mati bersamanya.",shot:"{n} ditembak Pemburu.",
+      discuss:"Diskusikan. Lalu semua menunjuk bersamaan siapa yang mau dikeluarkan.",startTimer:"Mulai timer",timesUp:"Waktu habis!",
+      voteAsk:"Siapa yang dapat suara terbanyak?",noElim:"Tidak ada yang dikeluarkan",confirmOut:"Keluarkan {n}?",yes:"Ya",
+      votedOut:"{n} dikeluarkan.",nobodyOut:"Tidak ada yang dikeluarkan hari ini.",dead:"Mati",
+      villageWins:"WARGA DESA MENANG!",wolvesWin:"SERIGALA MENANG!",vWhy:"Semua serigala sudah mati.",wWhy:"Jumlah serigala sudah sama atau lebih banyak dari warga desa.",
+      allRoles:"Peran semua pemain",story:"Yang terjadi",playAgain:"MAIN LAGI",changePlayers:"Ganti pemain",
+      quit:"Keluar game",quitConfirm:"Keluar dari game ini?",and:" dan ",
+      lgSeer:"Peramal memeriksa {n}.",lgAttack:"Serigala menyerang {n}.",lgProt:"Dokter melindungi {n}.",lgWSave:"Penyihir menyelamatkan {n}.",lgPoison:"Penyihir meracuni {n}.",
+      lgDied:"{n} mati.",lgShot:"Pemburu menembak {n}.",lgVote:"{n} dikeluarkan lewat voting.",lgNoVote:"Tidak ada yang dikeluarkan."}
+  };
+
+  // ---- storage (names and language start from the impostor game's the first time) ----
+  function load(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(_){return d}}
+  function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}}
+  var lang=load("wwLang",null);if(lang!=="en"&&lang!=="id")lang=load("impLang","en");if(lang!=="en"&&lang!=="id")lang="en";
+  var names=load("wwNames",null);if(!Array.isArray(names)||!names.length)names=load("impNames",[]);if(!Array.isArray(names))names=[];
+  names=names.slice(0,16).map(function(n){return typeof n==="string"?n:""});while(names.length<5)names.push("");
+  var wolfSet=load("wwWolves",0);if([0,1,2,3,4].indexOf(wolfSet)<0)wolfSet=0;
+  var roleOn=load("wwRoles",null);if(!roleOn||typeof roleOn!=="object"||Array.isArray(roleOn))roleOn={};
+  SPECIAL.forEach(function(r){if(typeof roleOn[r]!=="boolean")roleOn[r]=(r==="seer"||r==="doctor")});
+  var reveal=load("wwReveal",true)!==false;
+  var timer=load("wwTimer",0);if([0,60,120,180].indexOf(timer)<0)timer=0;
+  var wins=load("wwWins",null);if(!wins||typeof wins.v!=="number"||typeof wins.w!=="number")wins={v:0,w:0};
+
+  // ---- helpers ----
+  function t(k){return(T[lang]&&T[lang][k]!=null)?T[lang][k]:T.en[k]}
+  function f(k,map){var s=t(k),out=[],re=/\{(\w+)\}/g,last=0,m;
+    while((m=re.exec(s))){if(m.index>last)out.push(s.slice(last,m.index));var v=map[m[1]];out.push(v==null?"":(typeof v==="object"?v:String(v)));last=re.lastIndex}
+    if(last<s.length)out.push(s.slice(last));return out}
+  function fs(k,map){return f(k,map).map(function(x){return typeof x==="string"?x:x.textContent}).join("")}
+  function h(tag,props,kids){
+    var e=document.createElement(tag);
+    if(props)Object.keys(props).forEach(function(k){var v=props[k];
+      if(v===false||v==null)return;
+      if(k==="class")e.className=v;else if(k==="text")e.textContent=v;
+      else if(k.slice(0,2)==="on")e.addEventListener(k.slice(2),v);
+      else e.setAttribute(k,v===true?"":v)});
+    (function add(list){(list||[]).forEach(function(c){if(c==null||c===false)return;if(Array.isArray(c))add(c);else e.appendChild(typeof c==="string"?document.createTextNode(c):c)})})(kids);
+    return e}
+  function b(text){return h("b",{text:text})}
+  function rnd(n){if(window.crypto&&crypto.getRandomValues){var a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n}return Math.floor(Math.random()*n)}
+  function joinNames(list){if(list.length<2)return list.join("");return list.slice(0,-1).join(", ")+t("and")+list[list.length-1]}
+  function playerList(){return names.map(function(n,i){n=(n||"").trim();return n||fs("playerN",{n:i+1})})}
+  function seg(label,opts,cur,pick){
+    return h("div",{class:"mode",role:"group","aria-label":label},opts.map(function(o){
+      return h("button",{type:"button",class:o.v===cur?"on":"",text:o.t,disabled:!!o.dis,"aria-pressed":o.v===cur?"true":"false",onclick:function(){pick(o.v)}})}))}
+  function stage(kids){return h("div",{class:"stage"},kids)}
+  function big(text,onclick){return h("button",{class:"shuffle",type:"button",text:text,onclick:onclick})}
+  function rname(r){return t("r_"+r)}
+  function rlabel(r){return ICON[r]+" "+rname(r)}
+  function suggest(n){return n<=6?1:n<=10?2:n<=14?3:4}
+  function wolfCount(n){return wolfSet||suggest(n)}
+  function specials(){return SPECIAL.filter(function(r){return roleOn[r]})}
+  function fmt(s){return Math.floor(s/60)+":"+("0"+(s%60)).slice(-2)}
+
+  // ---- game state ----
+  var R=null,screen="setup",tick=null,shown="",wasDay=false;
+  function stopTick(){if(tick){clearInterval(tick);tick=null}}
+  function go(s){screen=s;stopTick();render();window.scrollTo(0,0)}
+  function quitLink(){return h("button",{class:"linkbtn",type:"button",text:t("quit"),onclick:function(){if(confirm(t("quitConfirm"))){R=null;go("setup")}}})}
+  function phase(day){return h("div",{class:"phase",text:(day?"☀️ ":"🌙 ")+fs(day?"dayN":"nightN",{n:R.night})})}
+  function aliveIdx(){var o=[];R.alive.forEach(function(a,i){if(a)o.push(i)});return o}
+  function others(me){return aliveIdx().filter(function(i){return i!==me})}
+  function grid(list,pick,dis){return h("div",{class:"players vgrid"},list.map(function(ci){
+    return h("button",{type:"button",class:"pbtn",disabled:!!(dis&&dis(ci)),onclick:function(){pick(ci)}},[h("span",{class:"pn",text:R.players[ci]})])}))}
+  function roleLine(i){return reveal?h("p",{class:"olabel",text:fs("roleOf",{n:R.players[i],r:rlabel(R.roles[i])})}):null}
+  function lg(k,n,head){R.log.push({k:k,n:n,h:!!head})}
+
+  function setupError(){
+    var ps=playerList(),n=ps.length,seen={};
+    if(n<5)return t("needPlayers");
+    for(var i=0;i<n;i++){var k=ps[i].toLowerCase();if(seen[k])return t("needNames");seen[k]=1}
+    var w=wolfCount(n);
+    if(w*2>=n)return t("tooManyWolves");
+    if(w+specials().length>n)return t("tooManyRoles");
+    return ""}
+  function startGame(){
+    if(setupError())return go("setup");
+    var ps=playerList(),n=ps.length,deck=[],i;
+    for(i=0;i<wolfCount(n);i++)deck.push("wolf");
+    specials().forEach(function(r){deck.push(r)});
+    while(deck.length<n)deck.push("villager");
+    for(i=deck.length-1;i>0;i--){var j=rnd(i+1),x=deck[i];deck[i]=deck[j];deck[j]=x}
+    R={players:ps,roles:deck,alive:ps.map(function(){return true}),deal:0,night:0,log:[],potSave:true,potKill:true,lastProtect:-1,
+       hq:[],after:"",news:[],shot:-1,outI:-1,winner:"",left:timer,running:false,confirm:-1};
+    go("pass")}
+  // the witch needs a second pass so she can see the final victim (skipped once everyone knows she is dead)
+  function witchPass(){var w=R.roles.indexOf("witch");return w>=0&&!(reveal&&!R.alive[w])}
+  function startNight(){
+    R.night++;R.pass=1;R.order=aliveIdx();R.pos=0;R.picks=[];R.protect=-1;R.wSaved=false;R.wKill=-1;R.victim=-1;R.picked=null;R.wsub="";
+    lg("nightN",R.night,true);go("npass")}
+  // most-picked target wins; a tie goes to the latest wolf's pick
+  function wolfVictim(){
+    var cnt={},max=0;
+    R.picks.forEach(function(p){cnt[p.t]=(cnt[p.t]||0)+1;if(cnt[p.t]>max)max=cnt[p.t]});
+    for(var k=R.picks.length-1;k>=0;k--)if(cnt[R.picks[k].t]===max)return R.picks[k].t;
+    return -1}
+  function nextTurn(){
+    R.picked=null;R.wsub="";R.pos++;
+    if(R.pos<R.order.length)return go("npass");
+    if(R.pass===1){
+      R.victim=wolfVictim();if(R.victim>=0)lg("lgAttack",R.victim);
+      if(witchPass()){R.pass=2;R.pos=0;return go("npass")}
+    }
+    resolveNight()}
+  function kill(i){if(!R.alive[i])return;R.alive[i]=false;if(R.roles[i]==="hunter")R.hq.push(i)}
+  function resolveNight(){
+    var dead=[],v=R.victim;
+    if(v>=0){if(v===R.protect)lg("lgProt",v);else if(R.wSaved)lg("lgWSave",v);else dead.push(v)}
+    if(R.wKill>=0){lg("lgPoison",R.wKill);if(dead.indexOf(R.wKill)<0)dead.push(R.wKill)}
+    R.lastProtect=R.protect;
+    dead.forEach(function(i){kill(i);lg("lgDied",i)});
+    R.news=dead;lg("dayN",R.night,true);go("morning")}
+  function checkWin(){var w=0,o=0;R.alive.forEach(function(a,i){if(!a)return;if(R.roles[i]==="wolf")w++;else o++});return !w?"v":(w>=o?"w":"")}
+  // after any death: hunters shoot first, then check for a winner, then move on
+  function afterDeaths(next){
+    R.after=next;
+    if(R.hq.length)return go("hunter");
+    var win=checkWin();if(win)return endGame(win);
+    if(next==="day"){R.left=timer;R.running=false;R.confirm=-1;go("day")}else startNight()}
+  function endGame(win){
+    R.winner=win;wins[win]++;save("wwWins",wins);go("result");
+    setTimeout(function(){var el=document.querySelector("#wwscreen .win");if(el&&window.hubBurst){var r=el.getBoundingClientRect();
+      window.hubBurst(r.left+r.width/2,r.top+r.height/2,win==="v"?["#ffd36b","#ffffff","#7fd6a7","#ff9f6b"]:["#ff5d6c","#e9d38a","#ffffff","#8a5cd0"])}},450)}
+
+  // ---- screens ----
+  function vSetup(){
+    var err=h("p",{class:"err",role:"status"}),startBtn=big(t("start"),startGame);
+    function check(){var e=setupError();err.textContent=e;startBtn.disabled=!!e}
+    var list=h("div");
+    names.forEach(function(nm,i){
+      var inp=h("input",{type:"text",maxlength:"16",value:nm,placeholder:fs("playerN",{n:i+1}),"aria-label":fs("playerN",{n:i+1}),autocomplete:"off"});
+      inp.addEventListener("input",function(){names[i]=inp.value;save("wwNames",names);check()});
+      list.appendChild(h("div",{class:"nrow"},[inp,h("button",{type:"button",class:"btn x","aria-label":t("remove"),title:t("remove"),text:"×",disabled:names.length<=5,
+        onclick:function(){names.splice(i,1);save("wwNames",names);render()}})]));
+    });
+    var addBtn=h("button",{type:"button",class:"btn",text:t("addPlayer"),disabled:names.length>=16,onclick:function(){
+      names.push("");save("wwNames",names);render();var ins=document.querySelectorAll("#wwscreen .nrow input");if(ins.length)ins[ins.length-1].focus()}});
+    var n=names.length;
+    var wolfOpts=[{v:0,t:fs("auto",{n:suggest(n)})}].concat([1,2,3,4].map(function(v){return{v:v,t:String(v),dis:v*2>=n}}));
+    var settings=h("section",{class:"panel"},[h("h2",{text:t("settings")}),
+      h("div",{class:"orow"},[h("span",{class:"olabel",text:t("wolves")}),seg(t("wolves"),wolfOpts,wolfSet,function(v){wolfSet=v;save("wwWolves",v);render()})]),
+      h("div",{class:"orow",style:"display:block"},[h("span",{class:"olabel",text:t("roles")}),
+        h("div",{class:"chips"},SPECIAL.map(function(r){
+          return h("button",{type:"button",class:"chip"+(roleOn[r]?" on":""),text:rlabel(r),"aria-pressed":roleOn[r]?"true":"false",onclick:function(){roleOn[r]=!roleOn[r];save("wwRoles",roleOn);render()}})})),
+        h("ul",{class:"wwlog",style:"margin-top:10px;font-size:.88rem"},["wolf"].concat(specials()).map(function(r){return h("li",null,[b(rname(r)+": "),t("d_"+r)])}))]),
+      h("div",{class:"orow"},[h("span",{class:"olabel",text:t("reveal")}),seg(t("reveal"),[{v:true,t:t("on")},{v:false,t:t("off")}],reveal,function(v){reveal=v;save("wwReveal",v);render()})]),
+      h("div",{class:"orow"},[h("span",{class:"olabel",text:t("timer")}),seg(t("timer"),[{v:0,t:t("off")},{v:60,t:"1:00"},{v:120,t:"2:00"},{v:180,t:"3:00"}],timer,function(v){timer=v;save("wwTimer",v);render()})]),
+      h("div",{class:"orow"},[h("span",{class:"olabel",text:t("language")}),seg(t("language"),[{v:"en",t:"English"},{v:"id",t:"Indonesia"}],lang,function(v){lang=v;save("wwLang",v);render()})])
+    ]);
+    var any=wins.v+wins.w>0;
+    var board=h("section",{class:"panel"},[
+      h("div",{class:"hhead"},[h("h2",{text:t("tally")}),h("button",{class:"btn",type:"button",text:t("resetTally"),disabled:!any,onclick:function(){wins={v:0,w:0};save("wwWins",wins);render()}})]),
+      h("div",{class:"trows",style:"max-width:none"},[h("div",{class:"trow"},[h("span",{text:ICON.villager+" "+t("village")}),b(String(wins.v))]),
+        h("div",{class:"trow"},[h("span",{text:ICON.wolf+" "+t("wolvesT")}),b(String(wins.w))])])]);
+    var how=h("section",{class:"panel"},[h("h2",{text:t("howTo")}),h("ul",null,t("rules").map(function(r){return h("li",{text:r})}))]);
+    setTimeout(check,0);
+    return [h("section",{class:"panel"},[h("h2",{text:t("players")+" ("+n+")"}),list,addBtn]),settings,err,startBtn,board,how]}
+
+  function vPass(){
+    var i=R.deal,nm=R.players[i];
+    return stage([h("p",{class:"small"},f("cardOf",{a:i+1,b:R.players.length})),h("p",{class:"small",text:t("passTo")}),h("div",{class:"who",text:nm}),
+      big(fs("showRole",{n:nm}),function(){go("card")}),quitLink()])}
+
+  function vCard(){
+    var i=R.deal,r=R.roles[i],last=i===R.players.length-1;
+    var kids=[h("div",{class:"ricon",text:ICON[r]}),h("p",{class:"small",text:t("youAre")}),h("div",{class:"rword",text:rname(r)}),h("p",{class:"small",text:t("d_"+r)})];
+    if(r==="wolf"){var pack=[];R.roles.forEach(function(x,k){if(x==="wolf"&&k!==i)pack.push(R.players[k])});
+      kids.push(h("p",{class:"olabel",text:pack.length?fs("partners",{list:joinNames(pack)}):t("alone")}))}
+    return stage([h("div",{class:"who",style:"font-size:1.3rem",text:R.players[i]}),h("div",{class:"rcard"+(r==="wolf"?" imp":"")},kids),
+      big(last?t("hideNight"):t("hidePass"),function(){R.deal++;if(R.deal>=R.players.length)startNight();else go("pass")})])}
+
+  function vNightPass(){
+    var i=R.order[R.pos],nm=R.players[i];
+    return stage([phase(false),h("p",{class:"small",text:R.pass===2?t("witchRound"):t("nightFalls")}),h("p",{class:"small"},f("turnOf",{a:R.pos+1,b:R.order.length})),
+      h("p",{class:"small",text:t("passTo")}),h("div",{class:"who",text:nm}),big(fs("itsMe",{n:nm}),function(){go("nact")}),quitLink()])}
+
+  function vNightAct(){
+    var me=R.order[R.pos],r=R.roles[me],last=R.pos===R.order.length-1;
+    var hideTxt=!last?t("hidePass"):(R.pass===1&&witchPass()?t("hideCont"):t("hideMorning"));
+    var kids=[h("div",{class:"who",style:"font-size:1.3rem",text:R.players[me]}),h("p",{class:"small"},f("yourRole",{r:b(rlabel(r))}))];
+    if(R.pass===2){
+      if(r!=="witch"){kids.push(h("p",{class:"olabel",text:t("sleepTxt")}),big(last?hideTxt:t("sleep"),nextTurn));return stage(kids)}
+      var v=R.victim,left=[];if(R.potSave)left.push(t("pSave"));if(R.potKill)left.push(t("pKill"));
+      if(v>=0)kids.push(h("p",{class:"olabel",text:fs("witchSaw",{n:R.players[v]})}));
+      kids.push(h("p",{class:"small",text:fs("potionsLeft",{list:left.length?left.join(", "):t("pNone")})}));
+      if(R.wsub==="kill"){
+        kids.push(h("h2",{text:t("killWho")}),grid(others(me),function(ci){R.wKill=ci;R.potKill=false;R.wsub="";render()}),
+          h("button",{class:"btn",type:"button",text:t("cancel"),onclick:function(){R.wsub="";render()}}));
+        return stage(kids)}
+      var row=[];
+      if(R.wSaved)row.push(h("span",{class:"chip on",text:fs("savedX",{n:R.players[v]})}));
+      else if(R.potSave&&v>=0)row.push(h("button",{class:"btn",type:"button",text:fs("useSave",{n:R.players[v]}),onclick:function(){R.wSaved=true;R.potSave=false;render()}}));
+      if(R.wKill>=0)row.push(h("span",{class:"chip on",text:fs("poisonedX",{n:R.players[R.wKill]})}));
+      else if(R.potKill)row.push(h("button",{class:"btn",type:"button",text:t("useKill"),onclick:function(){R.wsub="kill";render()}}));
+      if(row.length)kids.push(h("div",{class:"row2"},row));
+      kids.push(big(last?hideTxt:t("witchDone"),nextTurn));
+      return stage(kids)}
+    if(R.picked!=null){
+      if(r==="seer"){var w=R.roles[R.picked]==="wolf";kids.push(h("div",{class:"win"+(w?" bad":""),style:"font-size:1.6rem",text:fs(w?"isWolf":"notWolf",{n:R.players[R.picked]})}))}
+      else kids.push(h("p",{class:"olabel",text:t("noted")}));
+      kids.push(big(hideTxt,nextTurn));
+      return stage(kids)}
+    // every role gets a "pick a player" screen, so they all look the same from across the table
+    var ask,cands,dis=null,extra=null;
+    if(r==="wolf"){ask=t("wolfAsk");cands=aliveIdx().filter(function(i){return R.roles[i]!=="wolf"});
+      if(R.picks.length)extra=[h("p",{class:"small",text:t("packSoFar")}),h("ul",{class:"pack"},R.picks.map(function(p){return h("li",{text:R.players[p.by]+" → "+R.players[p.t]})}))]}
+    else if(r==="seer"){ask=t("seerAsk");cands=others(me)}
+    else if(r==="doctor"){ask=t("docAsk");cands=aliveIdx();
+      if(R.lastProtect>=0&&R.alive[R.lastProtect]){var lp=R.lastProtect;dis=function(ci){return ci===lp};extra=h("p",{class:"small",text:fs("docNot",{n:R.players[lp]})})}}
+    else{ask=t("susAsk");cands=others(me)}
+    kids.push(h("h2",{text:ask}),extra,grid(cands,function(ci){
+      R.picked=ci;
+      if(r==="wolf")R.picks.push({by:me,t:ci});
+      else if(r==="seer")lg("lgSeer",ci);
+      else if(r==="doctor")R.protect=ci;
+      shown="";render()},dis));
+    return stage(kids)}
+
+  function vMorning(){
+    var kids=[phase(true)];
+    if(R.news.length)R.news.forEach(function(i){kids.push(h("p",{class:"death",text:fs("diedNight",{n:R.players[i]})}),roleLine(i))});
+    else kids.push(h("div",{class:"win",style:"font-size:1.6rem",text:t("nobodyDied")}));
+    kids.push(big(t("cont"),function(){afterDeaths("day")}));
+    return stage(kids)}
+
+  function vHunter(){
+    var hi=R.hq[0],nm=R.players[hi];
+    return stage([phase(true),h("div",{class:"ricon",text:ICON.hunter}),h("div",{class:"who",style:"font-size:1.6rem",text:fs("hunterT",{n:nm})}),
+      h("p",{class:"small",text:fs("hunterAsk",{n:nm})}),
+      grid(aliveIdx(),function(ci){R.hq.shift();kill(ci);lg("lgShot",ci);R.shot=ci;go("shot")})])}
+
+  function vShot(){
+    return stage([phase(true),h("p",{class:"death",text:fs("shot",{n:R.players[R.shot]})}),roleLine(R.shot),big(t("cont"),function(){afterDeaths(R.after)})])}
+
+  function vDay(){
+    var kids=[phase(true),h("p",{class:"small",text:t("discuss")})];
+    if(timer>0){
+      kids.push(R.left>0?h("div",{class:"tnum"+(R.running&&R.left<=10?" hot":""),text:fmt(R.left),"aria-live":"off"}):h("div",{class:"tnum up",text:t("timesUp"),role:"status"}));
+      if(!R.running&&R.left>0)kids.push(h("button",{class:"btn",type:"button",text:t("startTimer"),onclick:function(){R.running=true;render()}}));
+      if(R.running&&!tick)tick=setInterval(function(){
+        if(screen!=="day"||!R||!R.running)return;
+        R.left--;
+        if(R.left<=0){R.left=0;R.running=false;try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(_){}}
+        render()},1000);
+    }
+    if(R.confirm>=0){
+      var ci=R.confirm;
+      kids.push(h("h2",{text:fs("confirmOut",{n:R.players[ci]})}),h("div",{class:"row2"},[
+        h("button",{class:"btn",type:"button",text:t("yes"),onclick:function(){R.confirm=-1;R.running=false;kill(ci);lg("lgVote",ci);R.outI=ci;go("out")}}),
+        h("button",{class:"btn",type:"button",text:t("cancel"),onclick:function(){R.confirm=-1;render()}})]));
+    }else{
+      kids.push(h("h2",{text:t("voteAsk")}),grid(aliveIdx(),function(ci){R.confirm=ci;render()}),
+        h("button",{class:"btn",type:"button",text:t("noElim"),onclick:function(){R.running=false;lg("lgNoVote",-1);R.outI=-1;go("out")}}));
+    }
+    var dead=[];R.alive.forEach(function(a,i){if(!a)dead.push(i)});
+    if(dead.length)kids.push(h("p",{class:"small",text:t("dead")}),h("div",{class:"order"},dead.map(function(i){return h("span",{class:"chip dead",text:R.players[i]+(reveal?" "+ICON[R.roles[i]]:"")})})));
+    kids.push(quitLink());
+    return stage(kids)}
+
+  function vOut(){
+    var kids=[phase(true)];
+    if(R.outI>=0)kids.push(h("p",{class:"death",text:fs("votedOut",{n:R.players[R.outI]})}),roleLine(R.outI));
+    else kids.push(h("div",{class:"who",style:"font-size:1.4rem",text:t("nobodyOut")}));
+    kids.push(big(t("cont"),function(){afterDeaths("night")}));
+    return stage(kids)}
+
+  function vResult(){
+    var vw=R.winner==="v";
+    var rows=R.players.map(function(p,i){return h("div",{class:"trow"+((R.roles[i]==="wolf")!==vw?" gain":"")},[h("span",{text:p+(R.alive[i]?"":" †")}),h("span",{text:rlabel(R.roles[i])})])});
+    var story=h("ul",{class:"wwlog"},R.log.map(function(e){return h("li",{class:e.h?"lh":null,text:e.h?fs(e.k,{n:e.n}):fs(e.k,{n:e.n>=0?R.players[e.n]:""})})}));
+    return stage([h("div",{class:"win"+(vw?"":" bad"),text:t(vw?"villageWins":"wolvesWin")}),h("p",{class:"small",text:t(vw?"vWhy":"wWhy")}),
+      h("section",{class:"panel",style:"width:100%"},[h("h2",{text:t("allRoles")}),h("div",{class:"trows",style:"max-width:none"},rows)]),
+      h("section",{class:"panel",style:"width:100%"},[h("h2",{text:t("story")}),story]),
+      h("p",{class:"small",text:ICON.villager+" "+t("village")+" "+wins.v+"  ·  "+ICON.wolf+" "+t("wolvesT")+" "+wins.w}),
+      big(t("playAgain"),startGame),
+      h("button",{class:"btn",type:"button",text:t("changePlayers"),onclick:function(){R=null;go("setup")}})])}
+
+  function isDay(){return !!R&&(["morning","hunter","shot","day","out"].indexOf(screen)>=0||(screen==="result"&&R.winner==="v"))}
+  function render(){
+    $("wwtitle").textContent=t("title");$("wwback").textContent=t("back");
+    var sub=$("wwsub");sub.textContent=t("sub");sub.hidden=screen!=="setup";
+    var root=$("wwscreen");root.innerHTML="";
+    // animate only when the screen changes, not when the same screen redraws (timer ticks, toggles)
+    var changed=shown!==screen;root.classList.toggle("quiet",!changed);shown=screen;
+    var fn={setup:vSetup,pass:vPass,card:vCard,npass:vNightPass,nact:vNightAct,morning:vMorning,hunter:vHunter,shot:vShot,day:vDay,out:vOut,result:vResult}[R||screen==="setup"?screen:"setup"];
+    // night <-> day: the old sky fades away over the new one
+    var day=isDay();
+    if(changed&&day!==wasDay)root.appendChild(h("div",{class:"skyfade","aria-hidden":"true",style:"background:"+(wasDay?"#fcefdc":"#0b1026")}));
+    wasDay=day;document.body.classList.toggle("ww-day",day);
+    [].concat(fn()).forEach(function(n){if(n)root.appendChild(n)})}
+
+  // entering from the hub: never re-show a private screen someone left open
+  window.wwEnter=function(){
+    stopTick();if(R)R.running=false;
+    if(R&&screen==="card")screen="pass";
+    if(R&&screen==="nact"){if(R.pass===1&&R.picked!=null){nextTurn();return}R.wsub="";screen="npass"}
+    render()};
+  window.wwLeave=function(){stopTick();if(R)R.running=false};
+  render();
+})();
+</script>
+<script>
+(function(){
   // To add a game: add an entry here. Use hash:"name" for a page section on this page, or href:"file.html" for a separate page.
   var GAMES=[
     {id:"24-game",title:"24 Game",icon:"24",theme:"felt",desc:"Use four cards to make exactly 24. Easy and Hard modes, scoring for up to 6 players.",tags:["1–6 players","Maths","Cards"],hash:"24-game"},
     {id:"impostor",title:"Who is the Impostor?",icon:"?!",theme:"mystery",desc:"Everyone gets a secret word except the impostor. Give clues, vote in secret, and catch them. English & Indonesian.",tags:["3–12 players","Party","Words"],hash:"impostor"},
+    {id:"werewolf",title:"Werewolf",icon:"🐺",theme:"moon",desc:"Werewolves hunt by night, the village votes by day. The phone is the narrator, so everyone plays. Seer, Doctor, Hunter & Witch. English & Indonesian.",tags:["5–16 players","Party","Roles"],hash:"werewolf"},
     {title:"More games coming soon",icon:"+",desc:"New games will show up here.",soon:true}
   ];
   var grid=document.getElementById("grid");
@@ -718,7 +1119,7 @@ body[data-game="impostor"]{--bg:#0f0e15;--surface:#1a1822;--text:#f1eff6;--muted
     if(!g.soon){var p=document.createElement("div");p.className="gplay";p.textContent="Play →";el.appendChild(p)}
     grid.appendChild(el);
   });
-  var views={"24-game":document.getElementById("game-24"),"impostor":document.getElementById("game-impostor")},hub=document.getElementById("hub");
+  var views={"24-game":document.getElementById("game-24"),"impostor":document.getElementById("game-impostor"),"werewolf":document.getElementById("game-werewolf")},hub=document.getElementById("hub");
   function route(){
     var h=location.hash.replace("#",""),v=views[h];
     hub.hidden=!!v;
@@ -728,6 +1129,7 @@ body[data-game="impostor"]{--bg:#0f0e15;--surface:#1a1822;--text:#f1eff6;--muted
     window.scrollTo(0,0);
     if(h==="24-game"&&window.g24enter)window.g24enter();
     if(h==="impostor"){if(window.impEnter)window.impEnter()}else if(window.impLeave)window.impLeave();
+    if(h==="werewolf"){if(window.wwEnter)window.wwEnter()}else if(window.wwLeave)window.wwLeave();
   }
   // small confetti burst from a point on screen (skipped when the device asks for reduced motion)
   window.hubBurst=function(x,y,colors){
